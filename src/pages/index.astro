@@ -3,43 +3,48 @@ import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import RunStreak from '../components/RunStreak.astro';
 import { site } from '../site.config';
-import { getPosts, getProjects, formatDate } from '../lib/content';
+import { getPosts, getProjects, getSections, formatDate } from '../lib/content';
 
 const posts = await getPosts();
 const projects = await getProjects();
+const sections = Object.fromEntries((await getSections()).map((s) => [s.id, s]));
 const [firstName, ...rest] = site.name.split(' ');
 ---
 <Base>
   <header id="top" class="hero">
-    <p class="label">{site.hero.kicker}</p>
+    {site.hero.kicker && <p class="label">{site.hero.kicker}</p>}
     <h1>{firstName} <span class="italic">{rest.join(' ')}</span></h1>
-    <p class="hero-intro">{site.hero.intro}</p>
+    {site.hero.intro && <p class="hero-intro">{site.hero.intro}</p>}
   </header>
 
-  <section id="about" class="section" aria-labelledby="about-h">
-    <SectionHeading id="about-h" numeral="I">About</SectionHeading>
-    {site.about.map((text, i) => <p class:list={['body', { muted: i > 0 }]}>{text}</p>)}
-    <RunStreak />
-  </section>
+  {sections.about && (
+    <section id="about" class="section" aria-labelledby="about-h">
+      <SectionHeading id="about-h" numeral={sections.about.numeral}>{sections.about.heading}</SectionHeading>
+      {site.about.map((text, i) => <p class:list={['body', { muted: i > 0 }]}>{text}</p>)}
+      <RunStreak muted={site.about.length > 0} />
+    </section>
+  )}
 
-  <section id="work" class="section" aria-labelledby="work-h">
-    <SectionHeading id="work-h" numeral="II">Work</SectionHeading>
-    <p class="body">{site.work.intro}</p>
-    <div class="rows">
-      {site.work.roles.map((role) => (
-        <div class="row">
-          <span class="row-title">{role.title} <span class="italic muted">— {role.company}</span></span>
-          <span class="meta">{role.years}</span>
+  {sections.work && (
+    <section id="work" class="section" aria-labelledby="work-h">
+      <SectionHeading id="work-h" numeral={sections.work.numeral}>{sections.work.heading}</SectionHeading>
+      {site.work.intro && <p class="body">{site.work.intro}</p>}
+      {site.work.roles.length > 0 && (
+        <div class="rows">
+          {site.work.roles.map((role) => (
+            <div class="row">
+              <span class="row-title">{role.title} <span class="italic muted">— {role.company}</span></span>
+              <span class="meta">{role.years}</span>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
-  </section>
+      )}
+    </section>
+  )}
 
-  <section id="projects" class="section" aria-labelledby="projects-h">
-    <SectionHeading id="projects-h" numeral="III">Selected projects</SectionHeading>
-    {projects.length === 0 ? (
-      <p class="empty">Forthcoming.</p>
-    ) : (
+  {sections.projects && (
+    <section id="projects" class="section" aria-labelledby="projects-h">
+      <SectionHeading id="projects-h" numeral={sections.projects.numeral}>{sections.projects.heading}</SectionHeading>
       <div class="rows">
         {projects.map((project, i) => {
           const Tag = project.data.link ? 'a' : 'div';
@@ -55,14 +60,12 @@ const [firstName, ...rest] = site.name.split(' ');
           );
         })}
       </div>
-    )}
-  </section>
+    </section>
+  )}
 
-  <section id="writing" class="section" aria-labelledby="writing-h">
-    <SectionHeading id="writing-h" numeral="IV">Writing</SectionHeading>
-    {posts.length === 0 ? (
-      <p class="empty">Forthcoming.</p>
-    ) : (
+  {sections.writing && (
+    <section id="writing" class="section" aria-labelledby="writing-h">
+      <SectionHeading id="writing-h" numeral={sections.writing.numeral}>{sections.writing.heading}</SectionHeading>
       <div class="rows">
         {posts.map((post) => (
           <a class="row" href={`/writing/${post.id}/`}>
@@ -71,6 +74,6 @@ const [firstName, ...rest] = site.name.split(' ');
           </a>
         ))}
       </div>
-    )}
-  </section>
+    </section>
+  )}
 </Base>

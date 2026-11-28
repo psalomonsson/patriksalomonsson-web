@@ -16,7 +16,9 @@ npm run preview  # serve the built site
 
 Everything on the home page that isn't a post or project — the intro, About paragraphs, work roles,
 email and social links, and the run streak start date — is in **`src/site.config.ts`**.
-Text in `[brackets]` is placeholder content.
+Anything left empty there isn't shown, and sections with no content (Projects, Writing) are hidden
+from both the page and the nav until you add something. Section numerals (I, II, III…) follow
+whatever is visible.
 
 ## Add a post
 
@@ -27,11 +29,11 @@ Text in `[brackets]` is placeholder content.
    page and is added to the RSS feed (`/rss.xml`) and sitemap.
 
 Add `draft: true` to keep a post off the site while you're writing it. Files starting with `_` are ignored.
-While there are no posts, the home page shows "Forthcoming."
+The Writing section and its nav link appear once the first post exists.
 
 ## Add a project
 
-Create a file in `src/content/projects/`, e.g. `my-tool.md`:
+Copy `src/content/projects/_template.md` to a new file, e.g. `my-tool.md`, and fill it in:
 
 ```md
 ---
@@ -44,8 +46,8 @@ order: 1                                          # lower numbers are listed fir
 ---
 ```
 
-Projects are numbered 01, 02, 03… on the home page in `order`. Replace or delete the
-`placeholder-*.md` files when you add real ones.
+Projects are numbered 01, 02, 03… on the home page in `order`. The Projects section appears
+once the first project exists.
 
 ## Deploy
 

@@ -1,21 +1,18 @@
 // All the editable text on the home page lives here.
-// Anything in [brackets] is a placeholder waiting for real content.
+// Anything left empty ('' or []) is simply not shown, so the page grows as you fill it in.
 
 export const site = {
   name: 'Patrik Salomonsson',
   title: 'Patrik Salomonsson',
-  description: 'Patrik Salomonsson — QA engineer in Stockholm. Work, side projects and writing.',
+  description: 'Patrik Salomonsson — QA engineer in Stockholm.',
 
   hero: {
-    kicker: 'Stockholm · Est. [YEAR]',
-    intro:
-      'Quality assurance by profession, builder by inclination. A small, considered collection of work, side projects and the occasional essay.',
+    kicker: 'Stockholm',
+    intro: 'Quality assurance by profession, builder by inclination.',
   },
 
-  about: [
-    '[A few sentences about you — where you live, what you care about, what you do when you’re not working.]',
-    '[Interests or hobbies — e.g. something outdoors, something you read, something you make.]',
-  ],
+  // About: paragraphs shown above the run streak line.
+  about: [] as string[],
 
   // Run streak: the start date counts as day 1. The number updates itself every day.
   runStreak: {
@@ -24,17 +21,14 @@ export const site = {
   },
 
   work: {
-    intro:
-      'QA engineer at Framna, testing mobile and web apps. [What you focus on — e.g. test strategy, exploratory testing, building tools that make testing faster.]',
-    roles: [
-      { title: 'QA Engineer', company: 'Framna', years: '[YEAR] – Present' },
-      { title: '[Previous role]', company: '[Company]', years: '[YEAR] – [YEAR]' },
-    ],
+    intro: 'QA engineer at Framna, testing mobile and web apps.',
+    // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021 – Present' }
+    roles: [] as { title: string; company: string; years: string }[],
   },
 
   contact: {
-    email: '[email]',
-    linkedin: '#',
-    github: '#',
+    email: '', // e.g. 'hello@patriksalomonsson.se'
+    linkedin: '', // full URL
+    github: '', // full URL
   },
 };

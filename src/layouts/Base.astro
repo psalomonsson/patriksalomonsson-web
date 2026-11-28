@@ -7,6 +7,7 @@ import '@fontsource/inter/latin-500.css';
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { site } from '../site.config';
+import { getSections } from '../lib/content';
 
 interface Props {
   title?: string;
@@ -19,8 +20,8 @@ const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isHome = Astro.url.pathname === '/';
 const home = isHome ? '' : '/';
-const email = site.contact.email;
-const emailHref = email.includes('@') ? `mailto:${email}` : '#';
+const sections = await getSections();
+const { email, linkedin, github } = site.contact;
 ---
 <!doctype html>
 <html lang="en">
@@ -50,10 +51,7 @@ const emailHref = email.includes('@') ? `mailto:${email}` : '#';
     <nav class="nav" aria-label="Main">
       <a class="monogram" href={isHome ? '#top' : '/'} aria-label={`${site.name}, home`}>PS</a>
       <div class="nav-links">
-        <a href={`${home}#about`}>About</a>
-        <a href={`${home}#work`}>Work</a>
-        <a href={`${home}#projects`}>Projects</a>
-        <a href={`${home}#writing`}>Writing</a>
+        {sections.map((s) => <a href={`${home}#${s.id}`}>{s.nav}</a>)}
         <ThemeToggle />
       </div>
     </nav>
@@ -61,13 +59,15 @@ const emailHref = email.includes('@') ? `mailto:${email}` : '#';
     <slot />
 
     <footer class="footer">
-      <p class="footer-line">Correspondence welcome — <a href={emailHref}>{email}</a></p>
+      {email && <p class="footer-line">Correspondence welcome — <a href={`mailto:${email}`}>{email}</a></p>}
       <div class="footer-meta">
         <span>© {site.name}</span>
-        <div>
-          <a href={site.contact.linkedin}>LinkedIn</a>
-          <a href={site.contact.github}>GitHub</a>
-        </div>
+        {(linkedin || github) && (
+          <div>
+            {linkedin && <a href={linkedin}>LinkedIn</a>}
+            {github && <a href={github}>GitHub</a>}
+          </div>
+        )}
       </div>
     </footer>
   </div>
