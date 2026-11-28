@@ -23,12 +23,29 @@
     nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
     nav span { color: var(--accent); }
     footer { margin-top: 3rem; font-size: .85rem; color: var(--muted); }
+    .streak {
+      margin: 0 0 2rem; padding: 1.25rem 1.5rem;
+      border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+      border-radius: 12px;
+    }
+    .streak-label { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+    .streak-count {
+      display: block; font-size: clamp(2.5rem, 10vw, 4rem); font-weight: 700;
+      line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--accent);
+    }
+    .streak-unit { font-size: 1rem; font-weight: 400; color: var(--fg); }
+    .streak p:last-child { margin: .25rem 0 0; font-size: .9rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>Hello, world 👋</h1>
     <p>I'm Patrik Salomonsson. This site is under construction – soon you'll find my portfolio, a bit about me and the occasional article here.</p>
+    <section class="streak" aria-label="Running streak">
+      <p class="streak-label">🏃 Run streak</p>
+      <span class="streak-count"><span id="streak-days">1,260</span> <span class="streak-unit">days in a row</span></span>
+      <p>I've run every day since <time datetime="2023-06-18">18 June 2023</time>.</p>
+    </section>
     <nav aria-label="Coming soon">
       <span>Portfolio</span>
       <span>About</span>
@@ -36,6 +53,21 @@
     </nav>
     <footer>© <span id="y">2026</span> Patrik Salomonsson</footer>
   </main>
-  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('y').textContent = new Date().getFullYear();
+
+    // Run streak: 18 June 2023 is day 1. Count by calendar date in Stockholm,
+    // so the number ticks over at Swedish midnight regardless of viewer timezone.
+    (function () {
+      var start = Date.UTC(2023, 5, 18);
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      var get = function (t) { return +parts.find(function (p) { return p.type === t; }).value; };
+      var today = Date.UTC(get('year'), get('month') - 1, get('day'));
+      var days = Math.round((today - start) / 86400000) + 1;
+      document.getElementById('streak-days').textContent = days.toLocaleString('en-US');
+    })();
+  </script>
 </body>
 </html>
