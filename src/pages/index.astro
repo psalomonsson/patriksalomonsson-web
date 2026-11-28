@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import RunStreak from '../components/RunStreak.astro';
+import { site } from '../site.config';
+import { getPosts, getProjects, formatDate } from '../lib/content';
+
+const posts = await getPosts();
+const projects = await getProjects();
+const [firstName, ...rest] = site.name.split(' ');
+---
+<Base>
+  <header id="top" class="hero">
+    <p class="label">{site.hero.kicker}</p>
+    <h1>{firstName} <span class="italic">{rest.join(' ')}</span></h1>
+    <p class="hero-intro">{site.hero.intro}</p>
+  </header>
+
+  <section id="about" class="section" aria-labelledby="about-h">
+    <SectionHeading id="about-h" numeral="I">About</SectionHeading>
+    {site.about.map((text, i) => <p class:list={['body', { muted: i > 0 }]}>{text}</p>)}
+    <RunStreak />
+  </section>
+
+  <section id="work" class="section" aria-labelledby="work-h">
+    <SectionHeading id="work-h" numeral="II">Work</SectionHeading>
+    <p class="body">{site.work.intro}</p>
+    <div class="rows">
+      {site.work.roles.map((role) => (
+        <div class="row">
+          <span class="row-title">{role.title} <span class="italic muted">— {role.company}</span></span>
+          <span class="meta">{role.years}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="projects" class="section" aria-labelledby="projects-h">
+    <SectionHeading id="projects-h" numeral="III">Selected projects</SectionHeading>
+    {projects.length === 0 ? (
+      <p class="empty">Forthcoming.</p>
+    ) : (
+      <div class="rows">
+        {projects.map((project, i) => {
+          const Tag = project.data.link ? 'a' : 'div';
+          return (
+            <Tag class="project" href={project.data.link}>
+              <span class="project-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="project-body">
+                <span class="project-name">{project.data.name}</span>
+                <span class="project-desc">{project.data.description}</span>
+                <span class="meta">{project.data.tech} · {project.data.year}</span>
+              </span>
+            </Tag>
+          );
+        })}
+      </div>
+    )}
+  </section>
+
+  <section id="writing" class="section" aria-labelledby="writing-h">
+    <SectionHeading id="writing-h" numeral="IV">Writing</SectionHeading>
+    {posts.length === 0 ? (
+      <p class="empty">Forthcoming.</p>
+    ) : (
+      <div class="rows">
+        {posts.map((post) => (
+          <a class="row" href={`/writing/${post.id}/`}>
+            <span class="row-title">{post.data.title}</span>
+            <time class="meta" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+</Base>

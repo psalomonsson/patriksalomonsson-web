@@ -1,0 +1,36 @@
+---
+import { site } from '../site.config';
+
+// Day 1 is the start date. Counted by calendar date in Stockholm so the number
+// ticks over at Swedish midnight. The build-time number is a fallback; the
+// script below keeps it current between deploys.
+const { start, startLabel } = site.runStreak;
+
+function streakDays(now: Date) {
+  const [y, m, d] = start.split('-').map(Number);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
+  const today = Date.UTC(get('year'), get('month') - 1, get('day'));
+  return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000) + 1;
+}
+const days = streakDays(new Date());
+---
+<p class="body muted">
+  Running every day since <time datetime={start}>{startLabel}</time> — <span id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
+</p>
+
+<script is:inline>
+  (function () {
+    var el = document.getElementById('run-streak');
+    var s = el.dataset.start.split('-').map(Number);
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    function get(t) { return +parts.find(function (p) { return p.type === t; }).value; }
+    var today = Date.UTC(get('year'), get('month') - 1, get('day'));
+    var days = Math.round((today - Date.UTC(s[0], s[1] - 1, s[2])) / 86400000) + 1;
+    el.textContent = days.toLocaleString('en-US');
+  })();
+</script>

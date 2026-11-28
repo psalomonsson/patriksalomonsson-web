@@ -1,0 +1,107 @@
+/* Tokens. Light is the default; dark applies when the system prefers it
+   (unless the visitor picked light) or when the visitor picked dark. */
+:root {
+  --bg: #F4F4F1; --fg: #1C1F1D; --muted: #4D524E; --subtle: #636963; --line: #DCDDD8; --accent: #3E5C4E;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Inter, system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9;
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; box-sizing: border-box; padding: 0 28px;
+  font-family: var(--sans); font-weight: 400; color: var(--fg); background: var(--bg);
+  transition: background .3s, color .3s;
+}
+a { color: var(--fg); text-decoration: none; transition: color .25s; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.page { max-width: 620px; margin: 0 auto; padding: 64px 0 96px; display: flex; flex-direction: column; gap: 112px; }
+
+/* Shared type */
+.label { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
+.meta { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--subtle); }
+.body { margin: 0; font-size: 17px; line-height: 1.8; }
+.muted { color: var(--muted); }
+.serif { font-family: var(--serif); font-weight: 500; }
+.italic { font-style: italic; }
+
+/* Nav */
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+.monogram {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border: 1px solid var(--accent); border-radius: 22px; color: var(--accent);
+  font-family: var(--serif); font-size: 18px; font-weight: 600; letter-spacing: .04em;
+}
+.nav-links { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; font-size: 11px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
+.nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+  margin: -12px -12px -12px -8px; padding: 0; border: none; border-radius: 22px;
+  background: transparent; color: var(--fg); cursor: pointer;
+}
+/* Show the moon in light mode (click for dark) and the sun in dark mode. */
+.icon-sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .icon-moon { display: none; }
+}
+:root[data-theme="dark"] .icon-sun { display: block; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 28px; padding-top: 24px; }
+.hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(48px, 13vw, 76px); line-height: .98; font-weight: 500; letter-spacing: -.015em; }
+.hero-intro { margin: 0; max-width: 520px; font-size: 18px; line-height: 1.75; color: var(--muted); }
+
+/* Sections */
+.section { display: flex; flex-direction: column; gap: 22px; }
+.section-heading { margin: 0; display: flex; align-items: center; gap: 16px; font-size: 11px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
+.section-heading .rule { width: 32px; height: 1px; background: var(--accent); }
+
+/* Lists with thin rules */
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.row-title { font-family: var(--serif); font-size: 24px; font-weight: 500; }
+
+.project { display: flex; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.project-num { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--accent); min-width: 28px; }
+.project-body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.project-name { font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.15; }
+.project-desc { font-size: 15px; line-height: 1.7; color: var(--muted); }
+
+.empty { margin: 0; font-family: var(--serif); font-size: 26px; font-style: italic; line-height: 1.4; color: var(--muted); }
+
+/* Footer */
+.footer { display: flex; flex-direction: column; gap: 28px; padding-top: 40px; border-top: 1px solid var(--line); }
+.footer-line { margin: 0; font-family: var(--serif); font-size: 32px; font-weight: 500; line-height: 1.2; }
+.footer-line a { font-style: italic; border-bottom: 1px solid var(--accent); overflow-wrap: anywhere; }
+.footer-meta { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 11px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--subtle); }
+.footer-meta div { display: flex; gap: 28px; flex-wrap: wrap; }
+
+/* Post page */
+.post-header { display: flex; flex-direction: column; gap: 20px; padding-top: 24px; }
+.post-header h1 { margin: 0; font-family: var(--serif); font-size: clamp(36px, 9vw, 52px); line-height: 1.05; font-weight: 500; letter-spacing: -.01em; }
+.prose { font-size: 17px; line-height: 1.8; overflow-wrap: break-word; }
+.prose > :first-child { margin-top: 0; }
+.prose p, .prose ul, .prose ol, .prose blockquote, .prose pre { margin: 0 0 1.4em; }
+.prose h2, .prose h3 { font-family: var(--serif); font-weight: 500; line-height: 1.2; margin: 2em 0 .6em; }
+.prose h2 { font-size: 30px; }
+.prose h3 { font-size: 24px; }
+.prose a { border-bottom: 1px solid var(--accent); }
+.prose blockquote { padding-left: 20px; border-left: 1px solid var(--accent); color: var(--muted); font-style: italic; }
+.prose code { font-size: .9em; }
+.prose pre { padding: 16px; overflow-x: auto; border: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.prose img { max-width: 100%; height: auto; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
