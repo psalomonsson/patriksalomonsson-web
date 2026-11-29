@@ -7,9 +7,14 @@ export const site = {
   description: 'Patrik Salomonsson — QA engineer in Stockholm.',
 
   hero: {
-    boot: '**** PATRIK-OS V1.0 · 64K RAM SYSTEM ****',
-    intro: 'QA engineer in Stockholm. I hunt bugs by day and build small tools and side projects by night.',
+    // Tilted pill tags above the greeting.
+    tags: ['QA engineer', 'builds stuff', 'Stockholm'],
+    greeting: 'hi, i’m patrik',
+    intro: 'I find bugs in apps for a living and make my own little projects for fun. This is my corner of the internet.',
   },
+
+  // One short line for the lime "currently obsessed with" card. Empty hides the card.
+  obsessedWith: '',
 
   // About: paragraphs shown above the run streak line.
   about: [] as string[],
@@ -28,10 +33,10 @@ export const site = {
       'More and more of my time goes into tooling. I build command-line tools and MCP servers that let AI assistants read and update our test cases, find the right test accounts and put together test protocols, so the repetitive parts of QA take minutes instead of hours.',
       'I think the QA role as we know it will shrink, while quality assurance as a discipline will grow. Most of what I do is an attempt to work out what that means in practice.',
     ] as string[],
-    // High scores, newest first. The first role is shown as the current one.
-    // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021–NOW' }
+    // Newest first. A role whose years end in "now" gets the mint pill.
+    // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021 → now' }
     roles: [
-      { title: 'QA Engineer', company: 'Framna', years: 'NOW' },
+      { title: 'QA Engineer', company: 'Framna', years: 'now' },
     ] as { title: string; company: string; years: string }[],
   },
 

@@ -1,7 +1,5 @@
 ---
-import '@fontsource/press-start-2p/latin-400.css';
-import '@fontsource/space-mono/latin-400.css';
-import '@fontsource/space-mono/latin-700.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { site } from '../site.config';
@@ -43,14 +41,14 @@ const { email, linkedin, github } = site.contact;
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary">
   <script is:inline>
-    /* Set theme before paint to avoid a flash: saved choice, else dark (this design's default). */
-    (function(){var t='dark';try{var s=localStorage.getItem('theme');if(s==='light')t=s;}catch(e){}document.documentElement.dataset.theme=t;})();
+    /* Set theme before paint to avoid a flash: saved choice, else system preference. */
+    (function(){var s=null;try{s=localStorage.getItem('theme');}catch(e){}var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';})();
   </script>
 </head>
 <body>
   <div class="page">
     <nav class="nav" aria-label="Main">
-      <a class="logo" href={isHome ? '#top' : '/'} aria-label={`${site.name}, home`}>1UP · PATRIK</a>
+      <a class="logo" href={isHome ? '#top' : '/'} aria-label={`${site.name}, home`}><span class="logo-dot" aria-hidden="true">p</span>patrik.</a>
       <div class="nav-links">
         {!hidden && sections.map((s) => <a href={`${home}#${s.id}`}>{s.nav}</a>)}
         <ThemeToggle />
@@ -59,13 +57,15 @@ const { email, linkedin, github } = site.contact;
 
     <slot />
 
-    <footer class="footer panel sh-yellow">
-      <span class="coin">INSERT COIN TO CONTINUE</span>
-      {email && <a class="footer-email" href={`mailto:${email}`}>{email}</a>}
-      <div class="footer-meta">
-        {linkedin && <a href={linkedin}>LinkedIn</a>}
-        {github && <a href={github}>GitHub</a>}
-        <span>© {site.name}</span>
+    <footer class="footer">
+      {(email || linkedin || github) && <p class="say-hi">say hi</p>}
+      <div class="footer-row">
+        {email && <a class="email" href={`mailto:${email}`}>{email}</a>}
+        <div class="footer-meta">
+          {linkedin && <a href={linkedin}>LinkedIn</a>}
+          {github && <a href={github}>GitHub</a>}
+          <span>© {site.name}</span>
+        </div>
       </div>
     </footer>
   </div>

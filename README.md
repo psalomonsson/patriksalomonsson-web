@@ -17,18 +17,19 @@ npm run preview  # serve the built site
 Everything on the home page that isn't a post or project — the intro, About paragraphs, work roles,
 email and social links, and the run streak start date — is in **`src/site.config.ts`**.
 Anything left empty there isn't shown, and sections with no content (Projects, Writing) are hidden
-from both the page and the nav until you add something. Level numbers (LEVEL 1, 2, 3…) follow
-whatever is visible.
+from both the page and the nav until you add something.
 
-Work roles (the High Scores table) are `site.work.roles`, newest first: the first one is shown as
-the current role and ranks (1ST, 2ND…) are generated in order. Projects become cartridges labelled
-CART 01, 02… with colours cycling red, blue, green.
+- **Hero:** `site.hero.tags`, `greeting` and `intro`.
+- **"currently obsessed with":** `site.obsessedWith`, one short line. Empty hides the lime card.
+- **Work roles:** `site.work.roles`, newest first. A role whose years end in "now" gets the mint pill.
+- **Projects** get colour blocks cycling peach, mint, lilac. Add `image: /projects/name.png`
+  (a file under `public/`) to show a screenshot in the block instead.
 
 ## Design
 
-Early 80s home computer look: Press Start 2P for headings, Space Mono for text, both self-hosted
-via `@fontsource`. Colours are tokens at the top of `src/styles/global.css`. Dark is the default;
-the sun/moon button switches theme and remembers the choice.
+Contemporary look: Bricolage Grotesque (self-hosted via `@fontsource-variable`), colour blocks,
+big radii. Colours are tokens at the top of `src/styles/global.css`. The theme follows the system
+until the sun/moon button is used, which remembers the choice.
 
 ## Add a post
 

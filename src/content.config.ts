@@ -21,6 +21,8 @@ const projects = defineCollection({
     tech: z.string(),
     year: z.string(),
     link: z.string().optional(),
+    // Optional screenshot, a path under public/ (e.g. /projects/my-tool.png). Fills the colour block.
+    image: z.string().optional(),
     // Lower numbers are listed first.
     order: z.number(),
   }),

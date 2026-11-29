@@ -6,16 +6,16 @@ const lists = await getGlosor();
 ---
 <Base title="Melvins glosor" description="Glosor att träna på." hidden lang="sv">
   <header class="post-header">
-    <p class="crumb c-green">Secret level</p>
-    <h1><span class="c-yellow">Melvins</span> glosor</h1>
+    <p class="crumb">hemlig sida</p>
+    <h1>melvins glosor</h1>
     <p class="body muted">Välj en lista för att se glosorna och träna på dem.</p>
   </header>
 
-  <section class="section" aria-label="Listor">
-    <div class="posts">
+  <section class="card" aria-label="Listor">
+    <div class="post-rows">
       {lists.map((list) => (
-        <a class="post-row" href={`/melvin/${list.id}/`}>
-          <span class="post-title"><span class="c-green" aria-hidden="true">&gt;</span> {list.data.title}</span>
+        <a class="item" href={`/melvin/${list.id}/`}>
+          <span class="post-title">{list.data.title}</span>
           <span class="post-date">{list.data.words.length} ord · {formatDateSv(list.data.date)}</span>
         </a>
       ))}

@@ -12,13 +12,13 @@ const { title, from, to, words } = list.data;
 ---
 <Base title={title} description="Glosor att träna på." hidden lang="sv">
   <header class="post-header">
-    <p class="crumb"><a href="/melvin/">&lt; Melvins glosor</a></p>
+    <p class="crumb"><a href="/melvin/">← melvins glosor</a></p>
     <h1>{title}</h1>
     <p class="meta">{from} — {to} · {words.length} ord</p>
   </header>
 
-  <section class="section" aria-labelledby="train-h">
-    <h2 id="train-h" class="section-heading c-cyan">Level 1 · Träna</h2>
+  <section class="card" aria-labelledby="train-h" style="gap: 24px">
+    <h2 id="train-h" class="h2">träna</h2>
 
     <div id="trainer" class="trainer" data-words={JSON.stringify(words)} data-from={from} data-to={to}>
       <div class="controls">
@@ -33,7 +33,7 @@ const { title, from, to, words } = list.data;
         </div>
       </div>
 
-      <div class="card panel sh-cyan">
+      <div class="stage">
         <p class="meta progress" id="progress"></p>
 
         <div id="play">
@@ -71,14 +71,13 @@ const { title, from, to, words } = list.data;
     </div>
   </section>
 
-  <section class="section" aria-labelledby="list-h">
-    <h2 id="list-h" class="section-heading c-pink">Level 2 · Glosorna</h2>
-    <div class="scores">
-      <div class="scores-head" aria-hidden="true"><span style="flex: 1 1 0">{from.toUpperCase()}</span><span style="flex: 1 1 0">{to.toUpperCase()}</span></div>
+  <section class="card" aria-labelledby="list-h">
+    <h2 id="list-h" class="h2">glosorna</h2>
+    <div class="post-rows">
       {words.map(([q, a]) => (
-        <div class="score word">
-          <span lang="sv" style="flex: 1 1 0; font-weight: 700">{q}</span>
-          <span class="muted" lang="en" style="flex: 1 1 0">{a}</span>
+        <div class="item word">
+          <span lang="sv" style="font-weight: 700">{q}</span>
+          <span class="muted" lang="en">{a}</span>
         </div>
       ))}
     </div>
@@ -86,47 +85,51 @@ const { title, from, to, words } = list.data;
 </Base>
 
 <style>
-  .trainer { display: flex; flex-direction: column; gap: 24px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 3px solid var(--edge); }
-  .seg button { border: 0; box-shadow: none; padding: 8px 14px; background: var(--bg); }
+  .trainer { display: flex; flex-direction: column; gap: 20px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--bg); border-radius: 999px; }
+  .seg button { background: none; }
   .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 
   button {
-    font: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; color: var(--fg); cursor: pointer;
-    background: var(--panel); border: 3px solid var(--edge); border-radius: 0; padding: 10px 18px; min-height: 44px;
-    box-shadow: 3px 3px 0 var(--pink);
+    font: inherit; font-size: 16px; font-weight: 700; color: var(--fg); cursor: pointer;
+    background: var(--bg); border: none; border-radius: 999px; padding: 10px 18px; min-height: 44px;
   }
-  button:hover { color: var(--pink); }
-  button.primary { background: var(--green); border-color: var(--edge); color: var(--bg); }
-  button.primary:hover { color: var(--bg); background: var(--cyan); }
+  button:hover { color: var(--hi); }
+  button.primary { background: var(--lime); color: var(--ink); }
+  button.primary:hover { background: var(--mint); color: var(--ink); }
 
-  .card { display: flex; flex-direction: column; gap: 16px; padding: 28px; }
-  @media (max-width: 480px) { .card { padding: 20px; } }
+  .stage { display: flex; flex-direction: column; gap: 16px; padding: 28px; background: var(--lilac); color: var(--ink); border-radius: 28px; }
+  @media (max-width: 480px) { .stage { padding: 22px; } }
+  .stage .meta { color: var(--ink); opacity: 1; }
   #play, #done { display: flex; flex-direction: column; gap: 16px; }
   [hidden] { display: none !important; }
-  .progress, .prompt-lang { margin: 0; }
-  .prompt { margin: 0; font-size: clamp(30px, 8vw, 44px); font-weight: 700; line-height: 1.2; color: var(--yellow); overflow-wrap: anywhere; }
-  #done .prompt { font-family: var(--pixel); font-weight: 400; font-size: clamp(22px, 6vw, 32px); color: var(--green); }
-  .reveal { margin: 0; font-size: 28px; font-weight: 700; color: var(--cyan); }
+  .progress, .prompt-lang { margin: 0; font-weight: 700; }
+  .prompt { margin: 0; font-size: clamp(40px, 9vw, 64px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow-wrap: anywhere; }
+  .reveal { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
 
-  .write { display: flex; gap: 12px; flex-wrap: wrap; }
+  .write { display: flex; gap: 10px; flex-wrap: wrap; }
   .write input {
-    flex: 1 1 200px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px 14px;
-    font: inherit; font-size: 18px; color: var(--fg); background: var(--bg);
-    border: 3px solid var(--edge); border-radius: 0;
+    flex: 1 1 200px; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 18px;
+    font: inherit; font-size: 18px; color: var(--ink); background: #FFFFFF;
+    border: 3px solid transparent; border-radius: 999px;
   }
-  .write input:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
-  .write input.right { border-color: var(--green); }
-  .write input.wrong { border-color: var(--bad); }
+  .write input::placeholder { color: #55505F; }
+  .write input:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .write input.right { border-color: #1B6E36; }
+  .write input.wrong { border-color: #B3261E; }
+  .stage button:not(.primary) { background: #FFFFFF; color: var(--ink); }
+  .stage button.primary { background: var(--ink); color: #FFFFFF; }
+  .stage button:focus-visible, .stage input:focus-visible { outline-color: var(--ink); }
 
-  .flip, .judge, .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .flip, .judge, .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .flip { flex-direction: column; align-items: flex-start; }
-  .feedback { margin: 0; min-height: 1.6em; font-size: 16px; font-weight: 700; line-height: 1.6; }
-  .feedback.right { color: var(--green); }
-  .feedback.wrong { color: var(--bad); }
+  .feedback { margin: 0; min-height: 1.6em; font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .feedback.right { color: #14532D; }
+  .feedback.wrong { color: #8E1B13; }
+  .body.muted { color: var(--ink); }
 
-  .word { font-size: 17px; }
+  .word { font-size: 18px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 

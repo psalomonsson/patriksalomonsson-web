@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import RunStreak from '../components/RunStreak.astro';
 import { site } from '../site.config';
 import { getPosts, getProjects, getSections, formatDate } from '../lib/content';
@@ -8,49 +7,61 @@ import { getPosts, getProjects, getSections, formatDate } from '../lib/content';
 const posts = await getPosts();
 const projects = await getProjects();
 const sections = Object.fromEntries((await getSections()).map((s) => [s.id, s]));
-const [firstName, ...rest] = site.name.split(' ');
 
-const RANKS = ['1ST', '2ND', '3RD'];
-const rank = (i: number) => RANKS[i] ?? `${i + 1}TH`;
-// Cartridge labels and shadows cycle red → blue → green.
-const CARTS = [
-  { label: '#E5484D', shadow: 'pink' },
-  { label: '#3B8CF5', shadow: 'cyan' },
-  { label: '#1B6E36', shadow: 'green' },
+// Hero tags: white, ink and peach, each tilted a little.
+const TAGS = [
+  'background: #FFFFFF; transform: rotate(-3deg)',
+  'background: var(--ink); color: #F6F4FF; transform: rotate(2deg)',
+  'background: var(--peach); transform: rotate(-1deg)',
 ];
+// Project colour blocks cycle peach → mint → lilac.
+const BLOCKS = ['var(--peach)', 'var(--mint)', 'var(--lilac)'];
+const isNow = (years: string) => /now$/i.test(years.trim());
 ---
 <Base>
   <header id="top" class="hero">
-    <p class="boot">{site.hero.boot}<br><span style="color: var(--fg)">READY.</span><span class="cursor" aria-hidden="true"></span></p>
-    <h1><span class="c-yellow">{firstName}</span><br>{rest.join(' ')}</h1>
-    <div class="stripes" aria-hidden="true">
-      {['#E5484D', '#F59E3B', '#F5D63B', '#3FBF6B', '#3B8CF5'].map((c) => <span style={`background: ${c}`}></span>)}
-    </div>
+    <svg class="blob" aria-hidden="true" width="260" height="260" viewBox="0 0 200 200"><path d="M100 10 C 150 10 190 50 185 100 C 180 150 145 190 95 188 C 45 186 10 150 14 100 C 18 50 50 10 100 10 Z" fill="#D4F06B"></path></svg>
+    <svg class="sparkle" aria-hidden="true" width="90" height="90" viewBox="0 0 100 100"><path d="M50 0 L61 39 L100 50 L61 61 L50 100 L39 61 L0 50 L39 39 Z" fill="#141218"></path></svg>
+    {site.hero.tags.length > 0 && (
+      <div class="tags">
+        {site.hero.tags.map((tag, i) => <span class="tag" style={TAGS[i % TAGS.length]}>{tag}</span>)}
+      </div>
+    )}
+    <h1>{site.hero.greeting}</h1>
     {site.hero.intro && <p class="hero-intro">{site.hero.intro}</p>}
   </header>
 
   {sections.about && (
-    <section id="about" class="section panel sh-cyan" aria-labelledby="about-h">
-      <SectionHeading id="about-h" section={sections.about} />
-      {site.about.map((text, i) => <p class:list={[i === 0 ? 'body' : 'body-sm muted']}>{text}</p>)}
-      <RunStreak muted={site.about.length > 0} />
-    </section>
+    <div class="duo">
+      <section id="about" class="card" aria-labelledby="about-h">
+        <h2 id="about-h" class="h2">about me</h2>
+        {site.about.map((text, i) => <p class:list={[i === 0 ? 'body' : 'body-sm muted']}>{text}</p>)}
+        <RunStreak muted={site.about.length > 0} />
+      </section>
+      {site.obsessedWith && (
+        <div class="obsessed block">
+          <span class="obsessed-label">currently obsessed with</span>
+          <span class="obsessed-text">{site.obsessedWith}</span>
+        </div>
+      )}
+    </div>
   )}
 
   {sections.work && (
-    <section id="work" class="section" aria-labelledby="work-h">
-      <SectionHeading id="work-h" section={sections.work} />
-      {site.work.intro.map((text) => <p class="body-sm muted" style="max-width: 640px">{text}</p>)}
+    <section id="work" class="card" aria-labelledby="work-h" style="gap: 20px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="work-h" class="h2">work</h2>
+        <span class="muted" style="font-size: 16px">the day job</span>
+      </div>
+      {site.work.intro.map((text) => <p class="body-sm muted" style="max-width: 680px; font-size: 18px">{text}</p>)}
       {site.work.roles.length > 0 && (
-        <div class="scores">
-          <div class="scores-head" aria-hidden="true">
-            <span style="flex: 0 0 48px">RANK</span><span style="flex: 1 1 auto">PLAYER</span><span>YEARS</span>
-          </div>
-          {site.work.roles.map((role, i) => (
-            <div class:list={['score', { current: i === 0 }]}>
-              <span class="rank">{rank(i)}</span>
-              <span class="player">{role.title} · {role.company}</span>
-              <span class="years">{role.years}</span>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          {site.work.roles.map((role) => (
+            <div class="item">
+              <span style="font-size: 18px; font-weight: 700">{role.title} @ {role.company}</span>
+              {isNow(role.years)
+                ? <span class="pill block" style="background: var(--mint)">{role.years.replace(/^now$/i, '→ now')}</span>
+                : <span class="muted" style="font-size: 14px; font-weight: 500">{role.years}</span>}
             </div>
           ))}
         </div>
@@ -59,20 +70,23 @@ const CARTS = [
   )}
 
   {sections.projects && (
-    <section id="projects" class="section" aria-labelledby="projects-h" style="gap: 28px">
-      <SectionHeading id="projects-h" section={sections.projects} />
-      <div class="carts">
+    <section id="projects" aria-labelledby="projects-h" style="display: flex; flex-direction: column; gap: 20px; padding-top: 28px">
+      <h2 id="projects-h" class="made">things i made</h2>
+      <div class="projects">
         {projects.map((project, i) => {
           const Tag = project.data.link ? 'a' : 'div';
-          const cart = CARTS[i % CARTS.length];
           return (
-            <Tag class="cart" href={project.data.link}>
-              <span class="cart-notch" aria-hidden="true"></span>
-              <span class="cart-body" style={`box-shadow: 6px 6px 0 var(--${cart.shadow})`}>
-                <span class="cart-label" style={`background: ${cart.label}`}>CART {String(i + 1).padStart(2, '0')}</span>
-                <span class="cart-name">{project.data.name}</span>
-                <span class="cart-desc">{project.data.description}</span>
-                <span class="cart-meta">{project.data.tech} · {project.data.year}</span>
+            <Tag class="project" href={project.data.link}>
+              <span class="project-art" style={`background: ${BLOCKS[i % BLOCKS.length]}`}>
+                {project.data.image && <img src={project.data.image} alt="" loading="lazy" />}
+                {project.data.link && (
+                  <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
+                )}
+              </span>
+              <span class="project-text">
+                <span class="project-name">{project.data.name}</span>
+                <span class="project-desc">{project.data.description}</span>
+                <span class="project-meta">{project.data.tech} · {project.data.year}</span>
               </span>
             </Tag>
           );
@@ -82,12 +96,12 @@ const CARTS = [
   )}
 
   {sections.writing && (
-    <section id="writing" class="section" aria-labelledby="writing-h">
-      <SectionHeading id="writing-h" section={sections.writing} />
-      <div class="posts">
+    <section id="writing" class="card" aria-labelledby="writing-h" style="gap: 20px; margin-top: 8px">
+      <h2 id="writing-h" class="h2">blog</h2>
+      <div class="post-rows">
         {posts.map((post) => (
-          <a class="post-row" href={`/writing/${post.id}/`}>
-            <span class="post-title"><span class="c-green" aria-hidden="true">&gt;</span> {post.data.title}</span>
+          <a class="item" href={`/writing/${post.id}/`}>
+            <span class="post-title">{post.data.title}</span>
             <time class="post-date" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
           </a>
         ))}
