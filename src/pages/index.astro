@@ -28,7 +28,7 @@ const [firstName, ...rest] = site.name.split(' ');
   {sections.work && (
     <section id="work" class="section" aria-labelledby="work-h">
       <SectionHeading id="work-h" numeral={sections.work.numeral}>{sections.work.heading}</SectionHeading>
-      {site.work.intro && <p class="body">{site.work.intro}</p>}
+      {site.work.intro.map((text, i) => <p class:list={['body', { muted: i > 0 }]}>{text}</p>)}
       {site.work.roles.length > 0 && (
         <div class="rows">
           {site.work.roles.map((role) => (

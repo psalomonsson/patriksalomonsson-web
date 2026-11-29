@@ -21,7 +21,13 @@ export const site = {
   },
 
   work: {
-    intro: 'QA engineer at Framna, testing mobile and web apps.',
+    // Paragraphs; the first is shown in full colour, the rest muted.
+    intro: [
+      "I'm a QA engineer at Framna in Stockholm, working on the quality of the apps we build for our clients.",
+      'Right now that means a card app for iOS and Android and the backend behind it: deciding what to test, keeping the test cases and test data in shape, running the regression rounds before each release, and writing bug reports that developers can act on.',
+      'More and more of my time goes into tooling. I build command-line tools and MCP servers that let AI assistants read and update our test cases, find the right test accounts and put together test protocols, so the repetitive parts of QA take minutes instead of hours.',
+      'I think the QA role as we know it will shrink, while quality assurance as a discipline will grow. Most of what I do is an attempt to work out what that means in practice.',
+    ] as string[],
     // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021 – Present' }
     roles: [] as { title: string; company: string; years: string }[],
   },

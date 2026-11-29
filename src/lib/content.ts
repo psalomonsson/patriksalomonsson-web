@@ -23,7 +23,7 @@ export async function getSections() {
   const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
   const all = [
     { id: 'about', nav: 'About', heading: 'About', show: true }, // always has the run streak
-    { id: 'work', nav: 'Work', heading: 'Work', show: Boolean(site.work.intro || site.work.roles.length) },
+    { id: 'work', nav: 'Work', heading: 'Work', show: Boolean(site.work.intro.length || site.work.roles.length) },
     { id: 'projects', nav: 'Projects', heading: 'Selected projects', show: projects.length > 0 },
     { id: 'writing', nav: 'Writing', heading: 'Writing', show: posts.length > 0 },
   ];
