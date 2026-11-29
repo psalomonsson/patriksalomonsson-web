@@ -1,19 +1,19 @@
 /* Tokens. Light is the default; dark applies when the system prefers it
    (unless the visitor picked light) or when the visitor picked dark. */
 :root {
-  --bg: #F4F4F1; --fg: #1C1F1D; --muted: #4D524E; --subtle: #636963; --line: #DCDDD8; --accent: #3E5C4E;
+  --bg: #F4F4F1; --fg: #1C1F1D; --muted: #4D524E; --subtle: #636963; --line: #DCDDD8; --accent: #3E5C4E; --bad: #9A3B2E;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: Inter, system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9;
+    --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9; --bad: #E39A8C;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9;
+  --bg: #121413; --fg: #E8EAE6; --muted: #B5BAB4; --subtle: #949A93; --line: #262A27; --accent: #9DBBA9; --bad: #E39A8C;
   color-scheme: dark;
 }
 

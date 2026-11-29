@@ -1,0 +1,324 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getGlosor } from '../../lib/glosor';
+
+export async function getStaticPaths() {
+  const lists = await getGlosor();
+  return lists.map((list) => ({ params: { slug: list.id }, props: { list } }));
+}
+
+const { list } = Astro.props;
+const { title, from, to, words } = list.data;
+---
+<Base title={title} description="Glosor att träna på." hidden lang="sv">
+  <header class="post-header">
+    <p class="label"><a href="/melvin/" style="color: inherit">Melvins glosor</a></p>
+    <h1>{title}</h1>
+    <p class="meta">{from} — {to} · {words.length} ord</p>
+  </header>
+
+  <section class="section" aria-labelledby="train-h">
+    <h2 id="train-h" class="section-heading"><span>I</span><span class="rule"></span>Träna</h2>
+
+    <div id="trainer" class="trainer" data-words={JSON.stringify(words)} data-from={from} data-to={to}>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Riktning">
+          <button type="button" data-dir="forward" aria-pressed="true">{from} → {to}</button>
+          <button type="button" data-dir="back" aria-pressed="false">{to} → {from}</button>
+          <button type="button" data-dir="mixed" aria-pressed="false">Blandat</button>
+        </div>
+        <div class="seg" role="group" aria-label="Sätt att träna">
+          <button type="button" data-mode="write" aria-pressed="true">Skriv</button>
+          <button type="button" data-mode="cards" aria-pressed="false">Kort</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="meta progress" id="progress"></p>
+
+        <div id="play">
+          <p class="prompt-lang meta" id="prompt-lang"></p>
+          <p class="prompt" id="prompt" lang="sv"></p>
+
+          <form id="write" class="write" autocomplete="off">
+            <label class="sr-only" for="answer" id="answer-label">Ditt svar</label>
+            <input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+            <button type="submit" class="primary" id="check">Rätta</button>
+          </form>
+
+          <div id="flip" class="flip" hidden>
+            <p class="reveal" id="reveal" hidden></p>
+            <button type="button" class="primary" id="show">Visa svar</button>
+            <div class="judge" id="judge" hidden>
+              <button type="button" id="knew">Kunde</button>
+              <button type="button" id="missed">Kunde inte</button>
+            </div>
+          </div>
+
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+          <button type="button" class="primary" id="next" hidden>Nästa</button>
+        </div>
+
+        <div id="done" hidden>
+          <p class="prompt">Klart!</p>
+          <p class="body muted" id="summary"></p>
+          <div class="actions">
+            <button type="button" class="primary" id="again">Öva igen</button>
+            <button type="button" id="again-missed" hidden>Öva på de jag missade</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="list-h">
+    <h2 id="list-h" class="section-heading"><span>II</span><span class="rule"></span>Glosorna</h2>
+    <div class="rows">
+      {words.map(([q, a]) => (
+        <div class="row word">
+          <span lang="sv">{q}</span>
+          <span class="muted" lang="en">{a}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .trainer { display: flex; flex-direction: column; gap: 20px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { border: 0; background: none; border-radius: 999px; padding: 8px 14px; min-height: 36px; }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  button {
+    font: inherit; font-size: 15px; color: var(--fg); background: none; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 10px 20px; min-height: 44px;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  .card { display: flex; flex-direction: column; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; }
+  #play, #done { display: flex; flex-direction: column; gap: 16px; }
+  #play[hidden], #done[hidden], [hidden] { display: none !important; }
+  .progress { margin: 0; }
+  .prompt-lang { margin: 0; }
+  .prompt { margin: 0; font-family: var(--serif); font-size: clamp(36px, 10vw, 52px); font-weight: 500; line-height: 1.1; overflow-wrap: anywhere; }
+  .reveal { margin: 0; font-family: var(--serif); font-size: 30px; font-style: italic; color: var(--accent); }
+
+  .write { display: flex; gap: 10px; flex-wrap: wrap; }
+  .write input {
+    flex: 1 1 200px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px 14px;
+    font: inherit; font-size: 18px; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .write input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .write input.right { border-color: var(--accent); }
+  .write input.wrong { border-color: var(--bad); }
+
+  .flip, .judge, .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .flip { flex-direction: column; align-items: flex-start; }
+  .feedback { margin: 0; min-height: 1.6em; font-size: 16px; line-height: 1.6; }
+  .feedback.right { color: var(--accent); }
+  .feedback.wrong { color: var(--bad); }
+
+  .word { font-size: 17px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<script>
+  type Pair = [string, string];
+  type Item = { q: string; a: string; qLang: string; aLang: string };
+
+  const root = document.getElementById('trainer')!;
+  const words: Pair[] = JSON.parse(root.dataset.words!);
+  const from = root.dataset.from!;
+  const to = root.dataset.to!;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const el = {
+    progress: $('progress'), play: $('play'), done: $('done'),
+    promptLang: $('prompt-lang'), prompt: $('prompt'),
+    write: $<HTMLFormElement>('write'), answer: $<HTMLInputElement>('answer'), check: $('check'),
+    flip: $('flip'), reveal: $('reveal'), show: $('show'), judge: $('judge'),
+    knew: $('knew'), missed: $('missed'),
+    feedback: $('feedback'), next: $('next'),
+    summary: $('summary'), again: $('again'), againMissed: $('again-missed'),
+  };
+
+  let dir: 'forward' | 'back' | 'mixed' = 'forward';
+  let mode: 'write' | 'cards' = 'write';
+  let queue: Item[] = [];
+  let total = 0;
+  let firstTry = new Set<string>();   // keys answered right the first time they came up
+  let seen = new Set<string>();       // keys that have come up at least once
+  let missed = new Map<string, Pair>();
+  let current: Item | null = null;
+  let answered = false;
+  let focusOnShow = false; // don't grab focus (and open the phone keyboard) on page load
+
+  const LANG: Record<string, string> = { Svenska: 'sv', Engelska: 'en', Tyska: 'de', Franska: 'fr', Spanska: 'es' };
+  const key = (p: Pair) => p.join('|');
+
+  function shuffle<T>(xs: T[]) {
+    for (let i = xs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [xs[i], xs[j]] = [xs[j], xs[i]];
+    }
+    return xs;
+  }
+
+  function toItem([sv, en]: Pair): Item {
+    const back = dir === 'back' || (dir === 'mixed' && Math.random() < 0.5);
+    return back
+      ? { q: en, a: sv, qLang: to, aLang: from }
+      : { q: sv, a: en, qLang: from, aLang: to };
+  }
+
+  // Lower-case, trim, drop punctuation at the ends, and ignore "to"/articles in front of English words.
+  function normalise(s: string) {
+    return s.toLowerCase().trim().replace(/\s+/g, ' ').replace(/^[.,!?'"]+|[.,!?'"]+$/g, '')
+      .replace(/^(to|a|an|the|att|en|ett) /, '');
+  }
+
+  function distance(a: string, b: string) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++)
+      for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+
+  function grade(input: string, answer: string): 'right' | 'close' | 'wrong' {
+    const given = normalise(input);
+    if (!given) return 'wrong';
+    const options = [answer, ...answer.split('/')].map(normalise);
+    if (options.includes(given)) return 'right';
+    if (options.some((o) => o.length > 3 && distance(given, o) === 1)) return 'close';
+    return 'wrong';
+  }
+
+  function start(pairs: Pair[]) {
+    queue = shuffle(pairs.map(toItem));
+    total = pairs.length;
+    firstTry = new Set(); seen = new Set(); missed = new Map();
+    el.done.hidden = true;
+    el.play.hidden = false;
+    nextItem();
+  }
+
+  function nextItem() {
+    current = queue.shift() ?? null;
+    if (!current) return finish();
+    answered = false;
+    el.progress.textContent = seen.has(pairKey(current))
+      ? `Repetition · ${seen.size} / ${total}`
+      : `Ord ${seen.size + 1} / ${total}`;
+    el.promptLang.textContent = `${current.qLang} → ${current.aLang}`;
+    el.prompt.textContent = current.q;
+    el.prompt.lang = LANG[current.qLang] ?? '';
+    el.feedback.textContent = '';
+    el.feedback.className = 'feedback';
+    el.next.hidden = true;
+
+    el.write.hidden = mode !== 'write';
+    el.flip.hidden = mode !== 'cards';
+    if (mode === 'write') {
+      el.answer.value = '';
+      el.answer.className = '';
+      el.answer.disabled = false;
+      el.answer.lang = LANG[current.aLang] ?? '';
+      el.answer.placeholder = `På ${current.aLang.toLowerCase()}`;
+      el.check.hidden = false;
+      if (focusOnShow) el.answer.focus();
+    } else {
+      el.reveal.hidden = true;
+      el.reveal.textContent = current.a;
+      el.show.hidden = false;
+      el.judge.hidden = true;
+      if (focusOnShow) el.show.focus();
+    }
+    focusOnShow = true;
+  }
+
+  // The same pair can be asked in either direction, so track it by its original pair.
+  function pairKey(item: Item): string {
+    const pair = words.find(([sv, en]) => (sv === item.q && en === item.a) || (en === item.q && sv === item.a))!;
+    return key(pair);
+  }
+
+  function record(right: boolean) {
+    const k = pairKey(current!);
+    if (!seen.has(k) && right) firstTry.add(k);
+    seen.add(k);
+    if (!right) {
+      missed.set(k, words.find((p) => key(p) === k)!);
+      // Ask it again later in this round.
+      queue.splice(Math.min(queue.length, 3), 0, { ...current! });
+    }
+  }
+
+  function check() {
+    if (!current || answered) return;
+    const result = grade(el.answer.value, current.a);
+    answered = true;
+    el.answer.disabled = true;
+    el.check.hidden = true;
+    el.next.hidden = false;
+    if (result === 'right') {
+      el.answer.className = 'right';
+      el.feedback.className = 'feedback right';
+      el.feedback.textContent = 'Rätt!';
+      record(true);
+    } else {
+      el.answer.className = 'wrong';
+      el.feedback.className = 'feedback wrong';
+      el.feedback.textContent = result === 'close'
+        ? `Nästan! Det stavas “${current.a}”.`
+        : `Rätt svar: “${current.a}”.`;
+      record(false);
+    }
+    el.next.focus();
+  }
+
+  function finish() {
+    el.play.hidden = true;
+    el.done.hidden = false;
+    el.progress.textContent = `${total} / ${total}`;
+    const n = firstTry.size;
+    el.summary.textContent = n === total
+      ? `Alla ${total} rätt på första försöket. Snyggt!`
+      : `${n} av ${total} rätt på första försöket. Övningsorden kom tillbaka tills du kunde dem.`;
+    el.againMissed.hidden = missed.size === 0 || missed.size === total;
+    el.again.focus();
+  }
+
+  el.write.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (answered) nextItem(); else check();
+  });
+  el.next.addEventListener('click', nextItem);
+  el.show.addEventListener('click', () => {
+    el.reveal.hidden = false;
+    el.show.hidden = true;
+    el.judge.hidden = false;
+    el.knew.focus();
+  });
+  el.knew.addEventListener('click', () => { record(true); nextItem(); });
+  el.missed.addEventListener('click', () => { record(false); nextItem(); });
+  el.again.addEventListener('click', () => start(words));
+  el.againMissed.addEventListener('click', () => start([...missed.values()]));
+
+  function choose(attr: 'dir' | 'mode', value: string) {
+    root.querySelectorAll<HTMLButtonElement>(`[data-${attr}]`).forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset[attr] === value));
+    });
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
+    b.addEventListener('click', () => { dir = b.dataset.dir as typeof dir; choose('dir', dir); start(words); }));
+  root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+    b.addEventListener('click', () => { mode = b.dataset.mode as typeof mode; choose('mode', mode); start(words); }));
+
+  start(words);
+</script>

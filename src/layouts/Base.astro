@@ -13,9 +13,12 @@ interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  /** Hidden page: kept out of search engines, the sitemap and the main nav links. */
+  hidden?: boolean;
+  lang?: string;
 }
 
-const { title, description = site.description, type = 'website' } = Astro.props;
+const { title, description = site.description, type = 'website', hidden = false, lang = 'en' } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const isHome = Astro.url.pathname === '/';
@@ -24,13 +27,13 @@ const sections = await getSections();
 const { email, linkedin, github } = site.contact;
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{fullTitle}</title>
   <meta name="description" content={description}>
-  <link rel="canonical" href={canonical}>
+  {hidden ? <meta name="robots" content="noindex, nofollow"> : <link rel="canonical" href={canonical}>}
   <link rel="icon" href="data:,">
   <link rel="alternate" type="application/rss+xml" title={`${site.name} — Writing`} href="/rss.xml">
   <link rel="sitemap" href="/sitemap-index.xml">
@@ -51,7 +54,7 @@ const { email, linkedin, github } = site.contact;
     <nav class="nav" aria-label="Main">
       <a class="monogram" href={isHome ? '#top' : '/'} aria-label={`${site.name}, home`}>PS</a>
       <div class="nav-links">
-        {sections.map((s) => <a href={`${home}#${s.id}`}>{s.nav}</a>)}
+        {!hidden && sections.map((s) => <a href={`${home}#${s.id}`}>{s.nav}</a>)}
         <ThemeToggle />
       </div>
     </nav>

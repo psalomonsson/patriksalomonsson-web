@@ -55,3 +55,12 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and
 GitHub Pages. It also rebuilds every night so the run streak number in the HTML stays current
 (the page updates it in the browser anyway). The custom domain is set in `public/CNAME` and in the
 repository's Pages settings; DNS is at Cloudflare.
+
+## Melvins glosor (hidden)
+
+`/melvin` lists vocabulary lists with a practice mode on each. These pages are not linked from the
+site, are left out of the sitemap and carry `noindex`. They are unlisted, not secret.
+
+To add a week, copy `src/content/glosor/v48-49.json` to a new file (e.g. `v50-51.json`) and change
+`title`, `date` and `words`. Each word is `["svenska", "english"]`; use `/` for alternatives that
+all count as right (`"stänka/strö"`). The newest list is shown first.

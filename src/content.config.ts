@@ -26,4 +26,17 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { posts, projects };
+// Melvin's vocabulary lists, shown on the hidden /melvin pages.
+// Each word is [question, answer]; use "/" for alternatives that all count as right, e.g. "stänka/strö".
+const glosor = defineCollection({
+  loader: glob({ base: './src/content/glosor', pattern: '**/[^_]*.json' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    from: z.string(),
+    to: z.string(),
+    words: z.array(z.tuple([z.string(), z.string()])).min(1),
+  }),
+});
+
+export const collections = { posts, projects, glosor };
