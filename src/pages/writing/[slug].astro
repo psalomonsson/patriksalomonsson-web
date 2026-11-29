@@ -12,9 +12,9 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} description={post.data.description} type="article">
-  <article style="display: flex; flex-direction: column; gap: 56px">
+  <article class="reading" style="display: flex; flex-direction: column; gap: 56px">
     <header class="post-header">
-      <p class="label"><a href="/#writing" style="color: inherit">Writing</a></p>
+      <p class="crumb"><a href="/#writing">&lt; Messages</a></p>
       <h1>{post.data.title}</h1>
       <time class="meta" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
     </header>

@@ -1,5 +1,5 @@
 ---
-interface Props { id: string; numeral: string; }
-const { id, numeral } = Astro.props;
+interface Props { id: string; section: { level: number; heading: string; color: string } }
+const { id, section } = Astro.props;
 ---
-<h2 class="section-heading" id={id}><span>{numeral}</span><span class="rule" aria-hidden="true"></span><span><slot /></span></h2>
+<h2 class:list={['section-heading', `c-${section.color}`]} id={id}>Level {section.level} · {section.heading}</h2>

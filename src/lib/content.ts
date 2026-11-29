@@ -12,20 +12,19 @@ export async function getProjects() {
 }
 
 export function formatDate(date: Date) {
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
 }
 
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-
-// The home page sections that have content, in order, with their numerals.
+// The home page sections that have content, in order, with their level numbers.
 // Used by both the home page and the nav, so empty sections disappear from both.
 export async function getSections() {
   const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
   const all = [
-    { id: 'about', nav: 'About', heading: 'About', show: true }, // always has the run streak
-    { id: 'work', nav: 'Work', heading: 'Work', show: Boolean(site.work.intro.length || site.work.roles.length) },
-    { id: 'projects', nav: 'Projects', heading: 'Selected projects', show: projects.length > 0 },
-    { id: 'writing', nav: 'Writing', heading: 'Writing', show: posts.length > 0 },
+    { id: 'about', nav: 'About', heading: 'About', color: 'cyan', show: true }, // always has the run streak
+    { id: 'work', nav: 'Work', heading: 'High Scores', color: 'pink', show: Boolean(site.work.intro.length || site.work.roles.length) },
+    { id: 'projects', nav: 'Projects', heading: 'Cartridges', color: 'yellow', show: projects.length > 0 },
+    { id: 'writing', nav: 'Writing', heading: 'Messages', color: 'green', show: posts.length > 0 },
   ];
-  return all.filter((s) => s.show).map((s, i) => ({ ...s, numeral: NUMERALS[i] }));
+  // Levels are numbered in the order the visible sections appear.
+  return all.filter((s) => s.show).map((s, i) => ({ ...s, level: i + 1 }));
 }

@@ -18,8 +18,8 @@ function streakDays(now: Date) {
 }
 const days = streakDays(new Date());
 ---
-<p class:list={['body', { muted }]}>
-  Running every day since <time datetime={start}>{startLabel}</time> — <span id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
+<p class:list={[muted ? 'body-sm muted' : 'body']}>
+  Running every day since <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
 </p>
 
 <script is:inline>

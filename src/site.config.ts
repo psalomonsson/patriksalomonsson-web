@@ -7,8 +7,8 @@ export const site = {
   description: 'Patrik Salomonsson — QA engineer in Stockholm.',
 
   hero: {
-    kicker: 'Stockholm',
-    intro: 'Quality assurance by profession, builder by inclination.',
+    boot: '**** PATRIK-OS V1.0 · 64K RAM SYSTEM ****',
+    intro: 'QA engineer in Stockholm. I hunt bugs by day and build small tools and side projects by night.',
   },
 
   // About: paragraphs shown above the run streak line.
@@ -28,8 +28,11 @@ export const site = {
       'More and more of my time goes into tooling. I build command-line tools and MCP servers that let AI assistants read and update our test cases, find the right test accounts and put together test protocols, so the repetitive parts of QA take minutes instead of hours.',
       'I think the QA role as we know it will shrink, while quality assurance as a discipline will grow. Most of what I do is an attempt to work out what that means in practice.',
     ] as string[],
-    // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021 – Present' }
-    roles: [] as { title: string; company: string; years: string }[],
+    // High scores, newest first. The first role is shown as the current one.
+    // e.g. { title: 'QA Engineer', company: 'Framna', years: '2021–NOW' }
+    roles: [
+      { title: 'QA Engineer', company: 'Framna', years: 'NOW' },
+    ] as { title: string; company: string; years: string }[],
   },
 
   contact: {

@@ -17,8 +17,18 @@ npm run preview  # serve the built site
 Everything on the home page that isn't a post or project — the intro, About paragraphs, work roles,
 email and social links, and the run streak start date — is in **`src/site.config.ts`**.
 Anything left empty there isn't shown, and sections with no content (Projects, Writing) are hidden
-from both the page and the nav until you add something. Section numerals (I, II, III…) follow
+from both the page and the nav until you add something. Level numbers (LEVEL 1, 2, 3…) follow
 whatever is visible.
+
+Work roles (the High Scores table) are `site.work.roles`, newest first: the first one is shown as
+the current role and ranks (1ST, 2ND…) are generated in order. Projects become cartridges labelled
+CART 01, 02… with colours cycling red, blue, green.
+
+## Design
+
+Early 80s home computer look: Press Start 2P for headings, Space Mono for text, both self-hosted
+via `@fontsource`. Colours are tokens at the top of `src/styles/global.css`. Dark is the default;
+the sun/moon button switches theme and remembers the choice.
 
 ## Add a post
 
