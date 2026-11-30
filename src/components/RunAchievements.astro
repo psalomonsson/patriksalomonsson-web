@@ -2,8 +2,9 @@
 import { site } from '../site.config';
 import { streakDays } from '../lib/streak';
 
-// Distances are rough road distances. The page renders with build-time numbers and
-// the script below recalculates them from the live day count in RunStreak.
+// Distances are rough road distances. Each milestone's date follows from the start date and
+// the weekly average, so it never changes; only which ones are done and where "today" sits
+// depend on the current date, and the script below updates those from RunStreak's live count.
 const ACHIEVEMENTS: [number, string, string][] = [
   [42.195, 'Marathon', 'Our first marathon distance'],
   [70, 'Stockholm → Uppsala', 'A day trip, on foot'],
@@ -21,55 +22,71 @@ const { start, kmPerWeek } = site.runStreak;
 const kmPerDay = kmPerWeek / 7;
 const km = streakDays(start, new Date()) * kmPerDay;
 const fmt = (n: number) => Math.floor(n).toLocaleString('en-US');
-const eta = (daysLeft: number) => new Date(Date.now() + Math.ceil(daysLeft) * 86400000)
-  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
+const [sy, sm, sd] = start.split('-').map(Number);
+// Day 1 is the start date, so a distance is reached on day ceil(dist / kmPerDay).
+const dateFor = (dist: number) => new Date(Date.UTC(sy, sm - 1, sd + Math.max(0, Math.ceil(dist / kmPerDay) - 1)))
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
 ---
 <section class="section" aria-labelledby="ach-h">
   <h2 class="section-heading c-pink" id="ach-h">Achievements</h2>
   <p class="body muted">At about {kmPerWeek} km a week that is <span class="streak-count" id="ach-km">{fmt(km)}</span> km so far. That's <span class="streak-count" id="ach-marathons">{fmt(km / 42.195)}</span> marathons, or Stockholm to Malmö and back <span class="streak-count" id="ach-malmo">{(km / 1220).toFixed(1)}</span> times.</p>
-  <ul class="achievements" id="achievements" data-km-per-day={kmPerDay}>
-    {ACHIEVEMENTS.map(([dist, name, note]) => {
+  <ol class="timeline" id="timeline" data-km-per-day={kmPerDay}>
+    <li class="tl done">
+      <span class="tl-dot" aria-hidden="true">▶</span>
+      <span class="tl-date">{dateFor(0)}</span>
+      <span class="tl-name">Day 1</span>
+      <span class="tl-note">The streak begins</span>
+    </li>
+    {ACHIEVEMENTS.map(([dist, name, note], i) => {
       const done = km >= dist;
       return (
-        <li class:list={['ach', { done }]} data-km={dist}>
-          <span class="ach-icon" aria-hidden="true">{done ? '★' : '☆'}</span>
-          <span class="ach-text">
-            <span class="ach-name">{name}</span>
-            <span class="ach-note">{note} · {fmt(dist)} km</span>
-            <span class="ach-bar" aria-hidden="true"><span style={`width: ${Math.min(100, (km / dist) * 100)}%`}></span></span>
-            <span class="ach-status">{done ? 'Unlocked' : `${fmt(dist - km)} km to go, about ${fmt((dist - km) / kmPerDay)} days`}</span>
-            <span class="ach-eta" hidden={done}>{done ? '' : `ETA ${eta((dist - km) / kmPerDay)}`}</span>
-          </span>
-        </li>
+        <>
+          {i === next && (
+            <li class="tl tl-now" id="tl-now">
+              <span class="tl-dot" aria-hidden="true"></span>
+              <span class="tl-date">Today</span>
+              <span class="tl-name" id="tl-now-km">{fmt(km)} km</span>
+              <span class="tl-bar" aria-hidden="true"><span id="tl-now-bar"></span></span>
+              <span class="tl-note" id="tl-now-left"></span>
+            </li>
+          )}
+          <li class:list={['tl', { done }]} data-km={dist}>
+            <span class="tl-dot" aria-hidden="true">{done ? '★' : '☆'}</span>
+            <span class="tl-date">{done ? '' : 'ETA '}{dateFor(dist)}</span>
+            <span class="tl-name">{name}</span>
+            <span class="tl-note">{note} · {fmt(dist)} km</span>
+          </li>
+        </>
       );
     })}
-  </ul>
+  </ol>
 </section>
 
 <script is:inline>
   (function () {
     var days = +document.getElementById('run-streak').dataset.days;
-    var list = document.getElementById('achievements');
+    var list = document.getElementById('timeline');
     if (!days || !list) return;
-    var perDay = +list.dataset.kmPerDay, km = days * perDay;
+    var km = days * +list.dataset.kmPerDay;
     function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
-    function eta(left) {
-      return new Date(Date.now() + Math.ceil(left) * 86400000).toLocaleDateString('en-GB',
-        { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' });
-    }
     document.getElementById('ach-km').textContent = fmt(km);
     document.getElementById('ach-marathons').textContent = fmt(km / 42.195);
     document.getElementById('ach-malmo').textContent = (km / 1220).toFixed(1);
-    list.querySelectorAll('.ach').forEach(function (li) {
-      var d = +li.dataset.km, done = km >= d;
+    var now = document.getElementById('tl-now'), prev = 0, nextLi = null;
+    list.querySelectorAll('.tl[data-km]').forEach(function (li) {
+      var d = +li.dataset.km, done = km >= d, date = li.querySelector('.tl-date');
       li.classList.toggle('done', done);
-      li.querySelector('.ach-icon').textContent = done ? '★' : '☆';
-      li.querySelector('.ach-bar span').style.width = Math.min(100, km / d * 100) + '%';
-      li.querySelector('.ach-status').textContent = done ? 'Unlocked'
-        : fmt(d - km) + ' km to go, about ' + fmt((d - km) / perDay) + ' days';
-      var e = li.querySelector('.ach-eta');
-      e.hidden = done;
-      e.textContent = done ? '' : 'ETA ' + eta((d - km) / perDay);
+      li.querySelector('.tl-dot').textContent = done ? '★' : '☆';
+      date.textContent = (done ? '' : 'ETA ') + date.textContent.replace(/^ETA /, '');
+      if (done) prev = d; else if (!nextLi) nextLi = li;
     });
+    if (!now) return;
+    if (!nextLi) { now.remove(); return; }
+    list.insertBefore(now, nextLi);
+    var target = +nextLi.dataset.km;
+    document.getElementById('tl-now-km').textContent = fmt(km) + ' km';
+    document.getElementById('tl-now-bar').style.width = Math.min(100, (km - prev) / (target - prev) * 100) + '%';
+    document.getElementById('tl-now-left').textContent = fmt(target - km) + ' km to the next one';
   })();
 </script>
