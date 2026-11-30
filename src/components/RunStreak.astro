@@ -5,7 +5,7 @@ import { site } from '../site.config';
 // ticks over at Swedish midnight. The build-time number is a fallback; the
 // script below keeps it current between deploys.
 const { start, startLabel } = site.runStreak;
-const { muted = false } = Astro.props as { muted?: boolean };
+const { muted = false, big = false } = Astro.props as { muted?: boolean; big?: boolean };
 
 function streakDays(now: Date) {
   const [y, m, d] = start.split('-').map(Number);
@@ -18,9 +18,17 @@ function streakDays(now: Date) {
 }
 const days = streakDays(new Date());
 ---
-<p class:list={[muted ? 'body-sm muted' : 'body']}>
-  Running every day since <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
-</p>
+{big ? (
+  <div class="streak-big">
+    <span class="streak-number" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span>
+    <span class="streak-unit">days in a row</span>
+    <p class="body muted">Running every day since <time datetime={start}>{startLabel}</time>.</p>
+  </div>
+) : (
+  <p class:list={[muted ? 'body-sm muted' : 'body']}>
+    Running every day since <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
+  </p>
+)}
 
 <script is:inline>
   (function () {

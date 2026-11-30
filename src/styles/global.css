@@ -130,3 +130,8 @@ a.cart:hover .cart-name { color: var(--pink); }
 .prose pre code { color: var(--fg); }
 .prose img { max-width: 100%; height: auto; border: 4px solid var(--edge); }
 .prose hr { border: 0; border-top: 1px dashed var(--muted); margin: 2.5em 0; }
+
+/* Run streak page */
+.streak-big { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.streak-number { font-family: var(--pixel); font-size: clamp(56px, 16vw, 140px); line-height: 1.1; color: var(--yellow); text-shadow: 6px 6px 0 var(--pink); }
+.streak-unit { font-family: var(--pixel); font-size: clamp(14px, 3vw, 22px); line-height: 1.5; color: var(--cyan); text-transform: uppercase; }
