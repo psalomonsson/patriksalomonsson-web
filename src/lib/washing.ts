@@ -13,11 +13,26 @@ export const OK_FLOOR_SEK = 0.02;
 
 /**
  * Energy the program uses in each 15-minute step, in kWh. The length of the array is the length
- * of the program (6 steps = 1.5 h). For now a flat placeholder of 1 kWh per run; replace with
- * measured values (e.g. most of it in the heating at the start) and the search weighs them.
+ * of the program (6 steps = 1.5 h). Default: a typical 40 °C wash of about 0.8 kWh, most of it
+ * spent heating the water in the first 30 minutes. Replace with measured values when we have them.
  */
-export const KWH_PER_RUN = 1.0;
-export const loadProfile: number[] = Array(6).fill(KWH_PER_RUN / 6);
+export const loadProfile: number[] = [0.25, 0.25, 0.07, 0.07, 0.08, 0.08];
+export const KWH_PER_RUN = loadProfile.reduce((a, b) => a + b, 0);
+
+/** Swedish energy tax 2026, SEK/kWh excl. VAT (Skatteverket). */
+export const ENERGY_TAX_SEK = 0.36;
+export const VAT = 0.25;
+/**
+ * Other per-kWh charges, SEK/kWh excl. VAT: grid transfer fee and any Tibber surcharge.
+ * Check the bill and fill in; 0 until then. Monthly fixed fees don't belong here.
+ */
+export const OTHER_PER_KWH_SEK = 0;
+
+/** What a run actually costs in SEK: spot + energy tax + other per-kWh charges, plus VAT. */
+export function totalCost(run: RunCost, profile: number[] = loadProfile): number {
+  const kwh = profile.reduce((a, b) => a + b, 0);
+  return (run.sek + kwh * (ENERGY_TAX_SEK + OTHER_PER_KWH_SEK)) * (1 + VAT);
+}
 
 export const programMinutes = (profile: number[] = loadProfile) => profile.length * 15;
 

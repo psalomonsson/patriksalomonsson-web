@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { AREA, KWH_PER_RUN, OK_MARGIN, programMinutes } from '../lib/washing';
+import { AREA, ENERGY_TAX_SEK, KWH_PER_RUN, OK_MARGIN, VAT, programMinutes } from '../lib/washing';
 
 const hours = programMinutes() / 60;
 ---
@@ -16,9 +16,9 @@ const hours = programMinutes() / 60;
       <p class="verdict-word pixel" id="word">LOADING…</p>
       <p class="verdict-line" id="line">Fetching today's electricity prices.</p>
       <dl class="stats" id="stats" hidden>
-        <div><dt>Start now</dt><dd id="s-now"></dd></div>
-        <div><dt>Best start</dt><dd id="s-best"></dd></div>
-        <div><dt>Saving</dt><dd id="s-save"></dd></div>
+        <div><dt>Run now costs</dt><dd><span class="big" id="s-now"></span><span class="small" id="s-now-sub"></span></dd></div>
+        <div><dt>Cheapest run costs</dt><dd><span class="big" id="s-best"></span><span class="small" id="s-best-sub"></span></dd></div>
+        <div><dt>You save</dt><dd><span class="big" id="s-save"></span><span class="small" id="s-save-sub"></span></dd></div>
       </dl>
       <button type="button" class="retry" id="retry" hidden>Try again</button>
     </div>
@@ -37,11 +37,13 @@ const hours = programMinutes() / 60;
 
   <section class="section">
     <p class="body-sm muted">
-      Spot prices for {AREA} in öre/kWh, excluding VAT, Tibber's fees and grid charges. Those are the
-      same whenever you run, so the cheapest window is the same as on the Tibber bill. "OK" means a run
-      started now costs at most {Math.round(OK_MARGIN * 100)}% more than the cheapest start in the known
-      prices. Tomorrow's prices are published around 13:00. Savings assume about {KWH_PER_RUN} kWh per
-      wash, an estimate until the machine is measured. Prices from
+      Costs are for one wash of about {KWH_PER_RUN.toLocaleString('en-GB')} kWh, a typical 40&nbsp;°C
+      program that uses most of its power heating the water in the first 30 minutes. That's an estimate
+      until the machine is measured. A run's cost is the spot price for {AREA} plus energy tax
+      ({Math.round(ENERGY_TAX_SEK * 100)} öre/kWh), plus {Math.round(VAT * 100)}% VAT; the grid fee and
+      Tibber's monthly fee aren't included. The chart shows spot prices only. "OK" means a run started now
+      costs at most {Math.round(OK_MARGIN * 100)}% more in spot price than the cheapest start in the known
+      prices. Tomorrow's prices are published around 13:00. Prices from
       <a class="c-cyan" href="https://www.elprisetjustnu.se">elprisetjustnu.se</a>.
     </p>
   </section>
@@ -60,7 +62,9 @@ const hours = programMinutes() / 60;
 
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0; padding-top: 20px; border-top: 1px dashed var(--muted); }
   .stats dt { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .stats dd { margin: 4px 0 0; font-size: 16px; line-height: 1.6; }
+  .stats dd { margin: 6px 0 0; display: flex; flex-direction: column; gap: 2px; }
+  .stats .big { font-size: 26px; font-weight: 700; line-height: 1.3; }
+  .stats .small { font-size: 14px; line-height: 1.5; color: var(--muted); }
 
   .retry {
     align-self: flex-start; min-height: 44px; padding: 0 16px; font: inherit; font-weight: 700; text-transform: uppercase;
@@ -83,7 +87,7 @@ const hours = programMinutes() / 60;
 </style>
 
 <script>
-  import { advise, fetchPrices, clock, dayLabel, inHowLong, whenPhrase, KWH_PER_RUN, SLOT_MS, stockholmDate, type Slot } from '../lib/washing';
+  import { advise, fetchPrices, clock, dayLabel, inHowLong, whenPhrase, totalCost, SLOT_MS, stockholmDate, type Slot } from '../lib/washing';
 
   const $ = (id: string) => document.getElementById(id)!;
   const ore = (sek: number) => `${(sek * 100).toFixed(0)} öre/kWh`;
@@ -141,10 +145,15 @@ const hours = programMinutes() / 60;
       $('word').textContent = 'WAIT';
       $('line').textContent = `Start ${whenPhrase(a.best.start, now)} (${inHowLong(a.best.start, now)}). Done around ${clock(a.best.end)}.`;
     }
-    $('s-now').textContent = a.now ? ore(a.now.avg) : '—';
-    $('s-best').textContent = `${ore(a.best.avg)}, ${whenPhrase(a.best.start, now)}`;
-    const saving = a.now ? a.now.sek - a.best.sek : 0;
-    $('s-save').textContent = saving > 0.005 ? `≈ ${kr(saving)} per wash (at ${KWH_PER_RUN} kWh)` : 'None, now is the cheapest';
+    const nowTotal = a.now ? totalCost(a.now) : null;
+    const bestTotal = totalCost(a.best);
+    $('s-now').textContent = nowTotal === null ? '—' : kr(nowTotal);
+    $('s-now-sub').textContent = a.now ? `spot ${ore(a.now.avg)}` : 'not enough prices yet';
+    $('s-best').textContent = kr(bestTotal);
+    $('s-best-sub').textContent = `${whenPhrase(a.best.start, now)} · spot ${ore(a.best.avg)}`;
+    const saving = nowTotal === null ? 0 : nowTotal - bestTotal;
+    $('s-save').textContent = saving >= 0.01 ? kr(saving) : '0 kr';
+    $('s-save-sub').textContent = saving >= 0.01 ? `${Math.round((saving / nowTotal!) * 100)}% less by waiting` : 'now is the cheapest';
 
     renderChart(now, a.now, a.best);
   }

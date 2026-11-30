@@ -79,6 +79,7 @@ all count as right (`"stänka/strö"`). The newest list is shown first.
 
 `/washing-machine` says whether it's a good time to start a wash, or when to start so the whole
 program is cheapest. It fetches today's and tomorrow's 15-minute spot prices for SE3 from
-elprisetjustnu.se in the browser. The settings (price area, program length, "OK" margin, kWh per
-wash) are at the top of `src/lib/washing.ts`. To use measured consumption, replace `loadProfile`
-with the kWh used in each 15 minutes of the program.
+elprisetjustnu.se in the browser. The settings are at the top of `src/lib/washing.ts`: price area,
+"OK" margin, energy tax, VAT and `OTHER_PER_KWH_SEK` (grid fee and Tibber surcharge per kWh, 0 until
+filled in from the bill). `loadProfile` is the kWh used in each 15 minutes of the program, by default
+about 0.8 kWh with most of it in the first 30 minutes; replace it with measured values.
