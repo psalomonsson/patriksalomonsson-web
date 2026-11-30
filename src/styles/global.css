@@ -135,3 +135,16 @@ a.cart:hover .cart-name { color: var(--pink); }
 .streak-big { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
 .streak-number { font-family: var(--pixel); font-size: clamp(56px, 16vw, 140px); line-height: 1.1; color: var(--yellow); text-shadow: 6px 6px 0 var(--pink); }
 .streak-unit { font-family: var(--pixel); font-size: clamp(14px, 3vw, 22px); line-height: 1.5; color: var(--cyan); text-transform: uppercase; }
+.achievements { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ach { display: flex; gap: 14px; padding: 16px; background: var(--panel); border: 3px solid var(--muted); }
+.ach.done { border-color: var(--edge); box-shadow: 5px 5px 0 var(--yellow); }
+.ach-icon { font-size: 26px; line-height: 1; color: var(--muted); }
+.ach.done .ach-icon { color: var(--yellow); }
+.ach-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ach-name { font-weight: 700; font-size: 16px; }
+.ach:not(.done) .ach-name { color: var(--muted); }
+.ach-note, .ach-status { font-size: 13px; color: var(--muted); }
+.ach.done .ach-status { color: var(--green); font-weight: 700; text-transform: uppercase; }
+.ach-bar { height: 8px; background: var(--bg); border: 2px solid var(--muted); }
+.ach-bar span { display: block; height: 100%; background: var(--cyan); }
+.ach.done .ach-bar span { background: var(--green); }

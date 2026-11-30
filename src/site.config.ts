@@ -18,6 +18,8 @@ export const site = {
   runStreak: {
     start: '2023-06-18',
     startLabel: '18 June 2023',
+    // Rough average, used for the achievements on /runstreak. Replace with real data later.
+    kmPerWeek: 15,
   },
 
   work: {

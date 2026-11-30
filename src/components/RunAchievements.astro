@@ -1,0 +1,67 @@
+---
+import { site } from '../site.config';
+import { streakDays } from '../lib/streak';
+
+// Distances are rough road distances. The page renders with build-time numbers and
+// the script below recalculates them from the live day count in RunStreak.
+const ACHIEVEMENTS: [number, string, string][] = [
+  [42.195, 'Marathon', 'Our first marathon distance'],
+  [70, 'Stockholm → Uppsala', 'A day trip, on foot'],
+  [470, 'Stockholm → Göteborg', 'East coast to west coast'],
+  [610, 'Stockholm → Malmö', 'All the way down south'],
+  [1220, 'Stockholm → Malmö → Stockholm', 'And back home again'],
+  [1600, 'The length of Sweden', 'Smygehuk to Treriksröset'],
+  [1900, 'Stockholm → Paris', 'Bonjour!'],
+  [2700, 'Stockholm → Rome', 'All roads lead there'],
+  [3900, 'Stockholm → Lisbon', 'The far end of Europe'],
+  [6100, 'Malmö and back × 5', 'Five round trips'],
+  [12200, 'Malmö and back × 10', 'Ten round trips'],
+  [40075, 'Around the Earth', 'Once round the equator'],
+  [384400, 'To the Moon', 'The final boss'],
+];
+const { start, kmPerWeek } = site.runStreak;
+const kmPerDay = kmPerWeek / 7;
+const km = streakDays(start, new Date()) * kmPerDay;
+const fmt = (n: number) => Math.floor(n).toLocaleString('en-US');
+---
+<section class="section" aria-labelledby="ach-h">
+  <h2 class="section-heading c-pink" id="ach-h">Achievements</h2>
+  <p class="body muted">At about {kmPerWeek} km a week that is <span class="streak-count" id="ach-km">{fmt(km)}</span> km so far. That's <span class="streak-count" id="ach-marathons">{fmt(km / 42.195)}</span> marathons, or Stockholm to Malmö and back <span class="streak-count" id="ach-malmo">{(km / 1220).toFixed(1)}</span> times.</p>
+  <ul class="achievements" id="achievements" data-km-per-day={kmPerDay}>
+    {ACHIEVEMENTS.map(([dist, name, note]) => {
+      const done = km >= dist;
+      return (
+        <li class:list={['ach', { done }]} data-km={dist}>
+          <span class="ach-icon" aria-hidden="true">{done ? '★' : '☆'}</span>
+          <span class="ach-text">
+            <span class="ach-name">{name}</span>
+            <span class="ach-note">{note} · {fmt(dist)} km</span>
+            <span class="ach-bar" aria-hidden="true"><span style={`width: ${Math.min(100, (km / dist) * 100)}%`}></span></span>
+            <span class="ach-status">{done ? 'Unlocked' : `${fmt(dist - km)} km to go, about ${fmt((dist - km) / kmPerDay)} days`}</span>
+          </span>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<script is:inline>
+  (function () {
+    var days = +document.getElementById('run-streak').dataset.days;
+    var list = document.getElementById('achievements');
+    if (!days || !list) return;
+    var perDay = +list.dataset.kmPerDay, km = days * perDay;
+    function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
+    document.getElementById('ach-km').textContent = fmt(km);
+    document.getElementById('ach-marathons').textContent = fmt(km / 42.195);
+    document.getElementById('ach-malmo').textContent = (km / 1220).toFixed(1);
+    list.querySelectorAll('.ach').forEach(function (li) {
+      var d = +li.dataset.km, done = km >= d;
+      li.classList.toggle('done', done);
+      li.querySelector('.ach-icon').textContent = done ? '★' : '☆';
+      li.querySelector('.ach-bar span').style.width = Math.min(100, km / d * 100) + '%';
+      li.querySelector('.ach-status').textContent = done ? 'Unlocked'
+        : fmt(d - km) + ' km to go, about ' + fmt((d - km) / perDay) + ' days';
+    });
+  })();
+</script>
