@@ -1,0 +1,143 @@
+// Logic for /washing-machine: when is it cheapest to run a whole washing program?
+// Pure functions only (plus one fetch helper), so it can be tested without a browser.
+
+/** Price area for elprisetjustnu.se (SE1–SE4). */
+export const AREA = 'SE3';
+export const TIME_ZONE = 'Europe/Stockholm';
+/** Prices come in 15-minute slots. */
+export const SLOT_MS = 15 * 60 * 1000;
+/** Starting now is "OK" if it costs at most this much more than the best start. */
+export const OK_MARGIN = 0.1;
+/** ...but never require being closer than this (SEK/kWh), so near-zero prices don't make it fussy. */
+export const OK_FLOOR_SEK = 0.02;
+
+/**
+ * Energy the program uses in each 15-minute step, in kWh. The length of the array is the length
+ * of the program (6 steps = 1.5 h). For now a flat placeholder of 1 kWh per run; replace with
+ * measured values (e.g. most of it in the heating at the start) and the search weighs them.
+ */
+export const KWH_PER_RUN = 1.0;
+export const loadProfile: number[] = Array(6).fill(KWH_PER_RUN / 6);
+
+export const programMinutes = (profile: number[] = loadProfile) => profile.length * 15;
+
+export interface Slot {
+  start: number; // epoch ms
+  end: number; // epoch ms
+  sek: number; // SEK per kWh, spot price excl. VAT and fees
+}
+
+export interface RunCost {
+  start: number;
+  end: number;
+  sek: number; // cost of the whole run in SEK
+  avg: number; // average SEK/kWh, weighted by the load profile
+}
+
+export interface Advice {
+  now: RunCost | null; // null if a run started now isn't fully covered by known prices
+  best: RunCost;
+  ok: boolean;
+}
+
+/** YYYY/MM-DD for a moment, as a date in Stockholm. */
+export function stockholmDate(ms: number): { y: string; m: string; d: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date(ms));
+  const get = (type: string) => parts.find((p) => p.type === type)!.value;
+  return { y: get('year'), m: get('month'), d: get('day') };
+}
+
+export function priceUrl(ms: number, area = AREA): string {
+  const { y, m, d } = stockholmDate(ms);
+  return `https://www.elprisetjustnu.se/api/v1/prices/${y}/${m}-${d}_${area}.json`;
+}
+
+interface ApiSlot { SEK_per_kWh: number; time_start: string; time_end: string }
+
+async function fetchDay(ms: number): Promise<Slot[]> {
+  const res = await fetch(priceUrl(ms));
+  // Tomorrow's prices are published around 13:00; until then the file doesn't exist.
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`Price API answered ${res.status}`);
+  const data = (await res.json()) as ApiSlot[];
+  return data.map((s) => ({ start: Date.parse(s.time_start), end: Date.parse(s.time_end), sek: s.SEK_per_kWh }));
+}
+
+/** Today's and (when published) tomorrow's prices, sorted. */
+export async function fetchPrices(now = Date.now()): Promise<Slot[]> {
+  // +24 h lands on tomorrow's date also on the 23- and 25-hour DST days, as long as "now" isn't
+  // within an hour of midnight on those two nights; good enough for a washing machine.
+  const days = await Promise.all([fetchDay(now), fetchDay(now + 24 * 3600 * 1000)]);
+  if (days[0].length === 0) throw new Error('No prices for today yet');
+  return days.flat().sort((a, b) => a.start - b.start);
+}
+
+/** Cost of a run starting at `start`, or null if any part of it falls outside the known prices. */
+export function runCost(slots: Slot[], start: number, profile: number[] = loadProfile): RunCost | null {
+  const end = start + profile.length * SLOT_MS;
+  if (slots.length === 0 || start < slots[0].start || end > slots[slots.length - 1].end) return null;
+
+  let sek = 0;
+  let i = 0;
+  for (let step = 0; step < profile.length; step++) {
+    const from = start + step * SLOT_MS;
+    const to = from + SLOT_MS;
+    const kwhPerMs = profile[step] / SLOT_MS;
+    while (i < slots.length && slots[i].end <= from) i++;
+    // A step overlaps at most two slots when the run starts mid-slot.
+    let covered = 0;
+    for (let j = i; j < slots.length && slots[j].start < to; j++) {
+      const overlap = Math.min(to, slots[j].end) - Math.max(from, slots[j].start);
+      if (overlap > 0) {
+        sek += overlap * kwhPerMs * slots[j].sek;
+        covered += overlap;
+      }
+    }
+    if (covered < SLOT_MS) return null; // a gap in the price data
+  }
+  const kwh = profile.reduce((a, b) => a + b, 0);
+  return { start, end, sek, avg: kwh > 0 ? sek / kwh : 0 };
+}
+
+/** Should we start now, and if not, when? Candidates are now and every later quarter hour. */
+export function advise(slots: Slot[], now: number, profile: number[] = loadProfile): Advice | null {
+  const nowCost = runCost(slots, now, profile);
+  let best = nowCost;
+  const firstQuarter = Math.ceil(now / SLOT_MS) * SLOT_MS;
+  for (let t = firstQuarter === now ? now + SLOT_MS : firstQuarter; ; t += SLOT_MS) {
+    const c = runCost(slots, t, profile);
+    if (!c) {
+      if (slots.length && t + profile.length * SLOT_MS > slots[slots.length - 1].end) break;
+      continue;
+    }
+    if (!best || c.sek < best.sek - 1e-9) best = c;
+  }
+  if (!best) return null;
+  const ok = !!nowCost && nowCost.avg <= best.avg + Math.max(OK_MARGIN * Math.abs(best.avg), OK_FLOOR_SEK);
+  return { now: nowCost, best, ok };
+}
+
+/** HH:MM in Stockholm time. */
+export function clock(ms: number): string {
+  return new Date(ms).toLocaleTimeString('sv-SE', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+}
+
+/** "today" / "tomorrow" / weekday, relative to `now`, in Stockholm. */
+export function dayLabel(ms: number, now: number): string {
+  const a = stockholmDate(ms);
+  const b = stockholmDate(now);
+  const key = (x: { y: string; m: string; d: string }) => `${x.y}-${x.m}-${x.d}`;
+  if (key(a) === key(b)) return 'today';
+  if (key(a) === key(stockholmDate(now + 24 * 3600 * 1000))) return 'tomorrow';
+  return new Date(ms).toLocaleDateString('en-GB', { timeZone: TIME_ZONE, weekday: 'long' });
+}
+
+/** "in 2 h 15 min" */
+export function inHowLong(ms: number, now: number): string {
+  const mins = Math.max(0, Math.round((ms - now) / 60000));
+  if (mins < 60) return `in ${mins} min`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `in ${h} h ${m} min` : `in ${h} h`;
+}

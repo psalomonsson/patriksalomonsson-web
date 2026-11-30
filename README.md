@@ -74,3 +74,11 @@ site, are left out of the sitemap and carry `noindex`. They are unlisted, not se
 To add a week, copy `src/content/glosor/v48-49.json` to a new file (e.g. `v50-51.json`) and change
 `title`, `date` and `words`. Each word is `["svenska", "english"]`; use `/` for alternatives that
 all count as right (`"stänka/strö"`). The newest list is shown first.
+
+## Washing machine
+
+`/washing-machine` says whether it's a good time to start a wash, or when to start so the whole
+program is cheapest. It fetches today's and tomorrow's 15-minute spot prices for SE3 from
+elprisetjustnu.se in the browser. The settings (price area, program length, "OK" margin, kWh per
+wash) are at the top of `src/lib/washing.ts`. To use measured consumption, replace `loadProfile`
+with the kWh used in each 15 minutes of the program.
