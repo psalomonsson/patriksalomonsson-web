@@ -148,3 +148,4 @@ a.cart:hover .cart-name { color: var(--pink); }
 .ach-bar { height: 8px; background: var(--bg); border: 2px solid var(--muted); }
 .ach-bar span { display: block; height: 100%; background: var(--cyan); }
 .ach.done .ach-bar span { background: var(--green); }
+.ach-eta { font-size: 13px; font-weight: 700; color: var(--cyan); text-transform: uppercase; }
