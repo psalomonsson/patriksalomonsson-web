@@ -28,7 +28,8 @@ const fmt = (n: number) => Math.floor(n).toLocaleString('en-US');
 const [sy, sm, sd] = start.split('-').map(Number);
 // Day 1 is the start date, so a distance is reached on day ceil(dist / kmPerDay).
 const dateFor = (dist: number) => new Date(Date.UTC(sy, sm - 1, sd + Math.max(0, Math.ceil(dist / kmPerDay) - 1)))
-  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  .replace('Sept', 'Sep');
 const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
 ---
 <section class="section" aria-labelledby="ach-h">
