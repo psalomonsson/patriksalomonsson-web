@@ -83,12 +83,11 @@ const hours = programMinutes() / 60;
 </style>
 
 <script>
-  import { advise, fetchPrices, clock, dayLabel, inHowLong, KWH_PER_RUN, SLOT_MS, stockholmDate, type Slot } from '../lib/washing';
+  import { advise, fetchPrices, clock, dayLabel, inHowLong, whenPhrase, KWH_PER_RUN, SLOT_MS, stockholmDate, type Slot } from '../lib/washing';
 
   const $ = (id: string) => document.getElementById(id)!;
   const ore = (sek: number) => `${(sek * 100).toFixed(0)} öre/kWh`;
   const kr = (sek: number) => `${sek.toFixed(2).replace('.', ',')} kr`;
-  const when = (ms: number, now: number) => `${dayLabel(ms, now) === 'today' ? '' : dayLabel(ms, now) + ' '}${clock(ms)}`;
 
   let slots: Slot[] = [];
   let fetchedFor = ''; // "YYYY-MM-DD|hasTomorrow"
@@ -140,10 +139,10 @@ const hours = programMinutes() / 60;
     } else {
       v.className = 'verdict panel wait';
       $('word').textContent = 'WAIT';
-      $('line').textContent = `Start ${when(a.best.start, now)} (${inHowLong(a.best.start, now)}). Done around ${clock(a.best.end)}.`;
+      $('line').textContent = `Start ${whenPhrase(a.best.start, now)} (${inHowLong(a.best.start, now)}). Done around ${clock(a.best.end)}.`;
     }
     $('s-now').textContent = a.now ? ore(a.now.avg) : '—';
-    $('s-best').textContent = `${ore(a.best.avg)} at ${when(a.best.start, now)}`;
+    $('s-best').textContent = `${ore(a.best.avg)}, ${whenPhrase(a.best.start, now)}`;
     const saving = a.now ? a.now.sek - a.best.sek : 0;
     $('s-save').textContent = saving > 0.005 ? `≈ ${kr(saving)} per wash (at ${KWH_PER_RUN} kWh)` : 'None, now is the cheapest';
 
@@ -166,7 +165,7 @@ const hours = programMinutes() / 60;
       bar.title = `${clock(s.start)}–${clock(s.end)}: ${ore(s.sek)}`;
       return bar;
     }));
-    chart.setAttribute('aria-label', `Prices from ${clock(shown[0].start)} ${dayLabel(shown[0].start, now)} to ${clock(shown[shown.length - 1].end)} ${dayLabel(shown[shown.length - 1].start, now)}. Cheapest run starts ${when(best.start, now)}.`);
+    chart.setAttribute('aria-label', `Prices from ${clock(shown[0].start)} ${dayLabel(shown[0].start, now)} to ${clock(shown[shown.length - 1].end)} ${dayLabel(shown[shown.length - 1].start, now)}. Cheapest run starts ${whenPhrase(best.start, now)}.`);
 
     // Hour labels every 3 hours, plus a marker where a new day starts.
     const first = shown[0].start;

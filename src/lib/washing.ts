@@ -133,6 +133,43 @@ export function dayLabel(ms: number, now: number): string {
   return new Date(ms).toLocaleDateString('en-GB', { timeZone: TIME_ZONE, weekday: 'long' });
 }
 
+/** Whole days between the Stockholm dates of `now` and `ms` (0 = same day, 1 = the next day...). */
+function dayOffset(ms: number, now: number): number {
+  const utc = (x: { y: string; m: string; d: string }) => Date.UTC(+x.y, +x.m - 1, +x.d);
+  return Math.round((utc(stockholmDate(ms)) - utc(stockholmDate(now))) / (24 * 3600 * 1000));
+}
+
+/**
+ * When a start time is, the way people say it: "tonight at 03:00", "tomorrow morning at 07:15",
+ * "this afternoon at 15:30". Hours 00–05 count as the night of the day before, so 03:00 after
+ * midnight is "tonight", not "tomorrow".
+ */
+export function whenPhrase(ms: number, now: number): string {
+  const time = clock(ms);
+  const hour = Number(time.slice(0, 2));
+  const nowHour = Number(clock(now).slice(0, 2));
+  let offset = dayOffset(ms, now);
+  let part: string;
+  if (hour < 6) {
+    part = 'night';
+    offset -= 1;
+    // In the small hours "tonight" is the night we're in.
+    if (nowHour < 6) offset += 1;
+  } else if (hour < 12) part = 'morning';
+  else if (hour < 18) part = 'afternoon';
+  else if (hour < 22) part = 'evening';
+  else part = 'night';
+
+  let day: string;
+  if (offset <= 0) day = part === 'night' ? 'tonight' : `this ${part}`;
+  else if (offset === 1) day = `tomorrow ${part}`;
+  else {
+    const weekdayOf = part === 'night' && hour < 6 ? ms - 24 * 3600 * 1000 : ms;
+    day = `${new Date(weekdayOf).toLocaleDateString('en-GB', { timeZone: TIME_ZONE, weekday: 'long' })} ${part}`;
+  }
+  return `${day} at ${time}`;
+}
+
 /** "in 2 h 15 min" */
 export function inHowLong(ms: number, now: number): string {
   const mins = Math.max(0, Math.round((ms - now) / 60000));
