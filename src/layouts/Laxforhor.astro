@@ -1,6 +1,6 @@
 ---
-// Läxförhör has its own look (a stack of index cards on a blue textbook cover) instead of the
-// arcade theme of the rest of the site. It follows the device's light/dark setting.
+// The flashcard and test pages have their own cosy Christmas look (cream cards, pine-green night,
+// fairy lights and snow) instead of the arcade theme of the rest of the site.
 import '@fontsource/lexend/latin-400.css';
 import '@fontsource/lexend/latin-600.css';
 import '@fontsource/lexend/latin-700.css';
@@ -16,6 +16,16 @@ interface Props {
 
 const { title, description, back } = Astro.props;
 const fullTitle = `${title} — ${site.name}`;
+
+// A string of fairy lights: a wire sagging between hooks every 120 units, bulbs hanging from it.
+const W = 1200, SPAN = 120, TOP = 6, SAG = 16;
+const wireY = (x: number) => TOP + SAG * Math.sin((Math.PI * (x % SPAN)) / SPAN);
+const wire = Array.from({ length: W / 4 + 1 }, (_, i) => `${i ? 'L' : 'M'}${i * 4} ${wireY(i * 4).toFixed(1)}`).join(' ');
+const COLORS = ['#ff5a4e', '#ffd34d', '#4fd27a', '#5bb8ff', '#ff8fd0'];
+const bulbs = Array.from({ length: W / 40 }, (_, i) => {
+  const x = 20 + i * 40;
+  return { x, y: wireY(x), color: COLORS[i % COLORS.length] };
+});
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -35,6 +45,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:locale" content="sv_SE">
 </head>
 <body class="lx-body">
+  <div class="snow" aria-hidden="true"></div>
+  <svg class="lights" viewBox={`0 0 ${W} 46`} preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path class="wire" d={wire} />
+    {bulbs.map((b) => (
+      <g>
+        <rect class="cap" x={b.x - 3} y={b.y - 1} width="6" height="6" rx="1" />
+        <ellipse class="bulb" cx={b.x} cy={b.y + 13} rx="5.5" ry="8" fill={b.color} style={`filter: drop-shadow(0 0 5px ${b.color})`} />
+      </g>
+    ))}
+  </svg>
   <div class="wrap">
     <a class="back" href={back.href}>← {back.label}</a>
     <slot />

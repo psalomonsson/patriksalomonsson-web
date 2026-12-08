@@ -43,7 +43,7 @@ const { title, sections, cards, quiz } = set.data;
     </div>
 
     <div id="done" class="paper" hidden style="text-align: center">
-      <p class="score">Bra jobbat!</p>
+      <p class="score">Strålande!</p>
       <p class="verdict" id="done-text"></p>
       <button type="button" class="btn ok" id="restart2">Öva igen</button>
     </div>
@@ -104,7 +104,7 @@ const { title, sections, cards, quiz } = set.data;
     $('fill').style.width = `${p.length ? (k / p.length) * 100 : 0}%`;
     $('play').hidden = deck.length === 0;
     $('done').hidden = deck.length !== 0;
-    if (!deck.length) { $('done-text').textContent = `Du kan alla ${p.length} kort i det här avsnittet.`; return; }
+    if (!deck.length) { $('done-text').textContent = `Du kan alla ${p.length} kort i det här avsnittet. Dags för en pepparkaka!`; return; }
     // Turn a new card face up without animating, so its answer never shows during the flip back.
     const card = $('card');
     card.classList.add('instant');

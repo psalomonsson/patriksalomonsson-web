@@ -1,24 +1,47 @@
 ---
-import Layout from '../../layouts/Laxforhor.astro';
+import Base from '../../layouts/Base.astro';
 import { getLaxforhor } from '../../lib/laxforhor';
 
 const sets = await getLaxforhor();
 ---
-<Layout title="Läxförhör" description="Plugga inför provet med frågekort och flervalsprov." back={{ href: '/#projects', label: 'patriksalomonsson.se' }}>
-  <h1>Läxförhör</h1>
-  <p class="sub">Välj ett område. <b>Kort</b> har frågan på framsidan och svaret på baksidan. <b>Prov</b> är flervalsfrågor där du får se resultatet på slutet.</p>
+<Base title="Läxförhör" description="Plugga inför provet med frågekort och flervalsprov." lang="sv">
+  <header class="post-header">
+    <p class="crumb"><a href="/#projects">&lt; Projects</a></p>
+    <h1><span class="c-yellow">Läx</span>förhör</h1>
+    <p class="body muted">Välj ett område. <b>Kort</b> har frågan på framsidan och svaret på baksidan. <b>Prov</b> är flervalsfrågor där du får se resultatet på slutet.</p>
+  </header>
 
-  <div class="sets">
-    {sets.map((set) => (
-      <article class="paper set">
-        <div class="meta" style="margin-bottom: 10px"><b>{set.data.subject}</b></div>
-        <h2>{set.data.title}</h2>
-        <p>{set.data.description}</p>
-        <div class="tools">
-          <a class="btn ok" href={`/laxforhor/${set.id}/`}>Kort · {set.data.cards.length}</a>
-          {set.data.quiz.length > 0 && <a class="btn again" href={`/laxforhor/${set.id}/prov/`}>Prov · {set.data.quiz.length}</a>}
-        </div>
-      </article>
-    ))}
-  </div>
-</Layout>
+  <section class="section" aria-labelledby="sets-h">
+    <h2 id="sets-h" class="section-heading c-cyan">Level 1 · Läxor</h2>
+    <div class="sets">
+      {sets.map((set) => (
+        <article class="set panel sh-cyan">
+          <span class="set-label">{set.data.subject}</span>
+          <h3 class="set-name">{set.data.title}</h3>
+          <p class="set-desc">{set.data.description}</p>
+          <div class="set-links">
+            <a class="set-btn sh-btn-green" href={`/laxforhor/${set.id}/`}>Kort · {set.data.cards.length}</a>
+            {set.data.quiz.length > 0 && <a class="set-btn sh-btn-pink" href={`/laxforhor/${set.id}/prov/`}>Prov · {set.data.quiz.length}</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sets { display: flex; flex-direction: column; gap: 32px; }
+  .set { display: flex; flex-direction: column; gap: 12px; padding: 28px; }
+  @media (max-width: 480px) { .set { padding: 20px; } }
+  .set-label { align-self: flex-start; padding: 4px 8px; background: #3B8CF5; color: #FFFFFF; font-family: var(--pixel); font-size: 10px; }
+  .set-name { margin: 0; font-size: 22px; line-height: 1.35; }
+  .set-desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .set-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+  .set-btn {
+    flex: 1 1 180px; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px;
+    border: 3px solid var(--edge); background: var(--bg); font-weight: 700; text-transform: uppercase;
+  }
+  .sh-btn-green { box-shadow: 4px 4px 0 var(--green); color: var(--green); }
+  .sh-btn-pink { box-shadow: 4px 4px 0 var(--pink); color: var(--pink); }
+  .set-btn:hover { color: var(--yellow); }
+</style>

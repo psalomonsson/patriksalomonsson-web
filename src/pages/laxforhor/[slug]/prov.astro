@@ -146,7 +146,7 @@ const used = Object.fromEntries(Object.entries(sections).filter(([k]) => quiz.so
     const pct = Math.round((right / items.length) * 100);
     $('score').textContent = `${right} / ${items.length}`;
     $('verdict').textContent =
-      pct === 100 ? 'Alla rätt! Du är redo för provet.' :
+      pct === 100 ? 'Alla rätt! Du är redo för provet – och har förtjänat en pepparkaka.' :
       pct >= 80 ? `${pct} % rätt. Riktigt bra – kolla igenom de som blev fel.` :
       pct >= 50 ? `${pct} % rätt. På god väg. Öva på de som blev fel och gör om.` :
       `${pct} % rätt. Träna mer med korten först, och gör sedan provet igen.`;
