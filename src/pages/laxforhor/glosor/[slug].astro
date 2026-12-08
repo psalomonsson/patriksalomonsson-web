@@ -1,6 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getGlosor } from '../../lib/glosor';
+import Layout from '../../../layouts/Laxforhor.astro';
+import { getGlosor } from '../../../lib/glosor';
 
 export async function getStaticPaths() {
   const lists = await getGlosor();
@@ -10,125 +10,76 @@ export async function getStaticPaths() {
 const { list } = Astro.props;
 const { title, from, to, words } = list.data;
 ---
-<Base title={title} description="Glosor att träna på." hidden lang="sv">
-  <header class="post-header">
-    <p class="crumb"><a href="/melvin/">&lt; Melvins glosor</a></p>
-    <h1>{title}</h1>
-    <p class="meta">{from} — {to} · {words.length} ord</p>
-  </header>
+<Layout title={title} description={`Glosor att träna på: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }}>
+  <h1>{title}</h1>
+  <p class="sub">{from} – {to} · {words.length} ord. Skriv svaret, eller välj <b>Kort</b> och vänd i huvudet. Ord du missar kommer tillbaka tills du kan dem.</p>
 
-  <section class="section" aria-labelledby="train-h">
-    <h2 id="train-h" class="section-heading c-cyan">Level 1 · Träna</h2>
+  <div id="trainer" data-words={JSON.stringify(words)} data-from={from} data-to={to}>
+    <p class="label">Riktning</p>
+    <div class="tags" role="group" aria-label="Riktning">
+      <button type="button" class="tag" style="--r: -1.5deg" data-dir="forward" aria-pressed="true">{from} → {to}</button>
+      <button type="button" class="tag" style="--r: 1deg" data-dir="back" aria-pressed="false">{to} → {from}</button>
+      <button type="button" class="tag" style="--r: -.5deg" data-dir="mixed" aria-pressed="false">Blandat</button>
+    </div>
+    <p class="label">Sätt att träna</p>
+    <div class="tags" role="group" aria-label="Sätt att träna">
+      <button type="button" class="tag" style="--r: 1.5deg" data-mode="write" aria-pressed="true">Skriv</button>
+      <button type="button" class="tag" style="--r: -1deg" data-mode="cards" aria-pressed="false">Kort</button>
+    </div>
 
-    <div id="trainer" class="trainer" data-words={JSON.stringify(words)} data-from={from} data-to={to}>
-      <div class="controls">
-        <div class="seg" role="group" aria-label="Riktning">
-          <button type="button" data-dir="forward" aria-pressed="true">{from} → {to}</button>
-          <button type="button" data-dir="back" aria-pressed="false">{to} → {from}</button>
-          <button type="button" data-dir="mixed" aria-pressed="false">Blandat</button>
+    <div class="bar"><span id="progress"></span></div>
+
+    <div class="paper glosa">
+      <div id="play" class="glosa-play">
+        <div class="meta"><b id="prompt-lang"></b></div>
+        <p class="q glosa-word" id="prompt" lang="sv"></p>
+
+        <form id="write" class="write" autocomplete="off">
+          <label class="sr-only" for="answer">Ditt svar</label>
+          <input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+          <button type="submit" class="btn ok" id="check">Rätta</button>
+        </form>
+
+        <div id="flip" class="glosa-play" hidden>
+          <p class="a glosa-reveal" id="reveal" hidden></p>
+          <button type="button" class="btn ok" id="show">Visa svar</button>
+          <div class="btns" id="judge" hidden style="margin-top: 0">
+            <button type="button" class="btn again" id="missed">Kunde inte</button>
+            <button type="button" class="btn ok" id="knew">Kunde ✓</button>
+          </div>
         </div>
-        <div class="seg" role="group" aria-label="Sätt att träna">
-          <button type="button" data-mode="write" aria-pressed="true">Skriv</button>
-          <button type="button" data-mode="cards" aria-pressed="false">Kort</button>
-        </div>
+
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <button type="button" class="btn ok" id="next" hidden>Nästa →</button>
+        <svg class="corner tall" aria-hidden="true"><use href="#tomte" style="color: #ff6fa8" /></svg>
       </div>
 
-      <div class="card panel sh-cyan">
-        <p class="meta progress" id="progress"></p>
-
-        <div id="play">
-          <p class="prompt-lang meta" id="prompt-lang"></p>
-          <p class="prompt" id="prompt" lang="sv"></p>
-
-          <form id="write" class="write" autocomplete="off">
-            <label class="sr-only" for="answer" id="answer-label">Ditt svar</label>
-            <input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-            <button type="submit" class="primary" id="check">Rätta</button>
-          </form>
-
-          <div id="flip" class="flip" hidden>
-            <p class="reveal" id="reveal" hidden></p>
-            <button type="button" class="primary" id="show">Visa svar</button>
-            <div class="judge" id="judge" hidden>
-              <button type="button" id="knew">Kunde</button>
-              <button type="button" id="missed">Kunde inte</button>
-            </div>
-          </div>
-
-          <p class="feedback" id="feedback" aria-live="polite"></p>
-          <button type="button" class="primary" id="next" hidden>Nästa</button>
-        </div>
-
-        <div id="done" hidden>
-          <p class="prompt">Klart!</p>
-          <p class="body muted" id="summary"></p>
-          <div class="actions">
-            <button type="button" class="primary" id="again">Öva igen</button>
-            <button type="button" id="again-missed" hidden>Öva på de jag missade</button>
-          </div>
+      <div id="done" hidden style="text-align: center">
+        <svg class="party" viewBox="0 0 190 96" aria-hidden="true">
+          <use href="#paket" x="4" y="52" width="42" height="42" style="color: #ff8fc0; --rib: #f5c542" />
+          <use href="#paket" x="14" y="28" width="26" height="26" style="color: #2f9e5b; --rib: #ffd1e3" />
+          <use href="#tomte" x="62" y="4" width="62" height="93" style="color: #d9443a; --coat: #7b6f86" />
+          <use href="#paket" x="134" y="44" width="50" height="50" style="color: #f5c542; --rib: #e04f86" />
+        </svg>
+        <p class="score">Klart!</p>
+        <p class="verdict" id="summary"></p>
+        <div class="btns">
+          <button type="button" class="btn again" id="again-missed" hidden>Öva på de jag missade</button>
+          <button type="button" class="btn ok" id="again">Öva igen</button>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="section" aria-labelledby="list-h">
-    <h2 id="list-h" class="section-heading c-pink">Level 2 · Glosorna</h2>
-    <div class="scores">
-      <div class="scores-head" aria-hidden="true"><span style="flex: 1 1 0">{from.toUpperCase()}</span><span style="flex: 1 1 0">{to.toUpperCase()}</span></div>
+  <h2 class="lx-h2">Glosorna</h2>
+  <div class="paper">
+    <ul class="wordlist">
       {words.map(([q, a]) => (
-        <div class="score word">
-          <span lang="sv" style="flex: 1 1 0; font-weight: 700">{q}</span>
-          <span class="muted" lang="en" style="flex: 1 1 0">{a}</span>
-        </div>
+        <li><span lang="sv">{q}</span><span lang="en">{a}</span></li>
       ))}
-    </div>
-  </section>
-</Base>
-
-<style>
-  .trainer { display: flex; flex-direction: column; gap: 24px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 12px; }
-  .seg { display: inline-flex; flex-wrap: wrap; gap: 0; border: 3px solid var(--edge); }
-  .seg button { border: 0; box-shadow: none; padding: 8px 14px; background: var(--bg); }
-  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-
-  button {
-    font: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; color: var(--fg); cursor: pointer;
-    background: var(--panel); border: 3px solid var(--edge); border-radius: 0; padding: 10px 18px; min-height: 44px;
-    box-shadow: 3px 3px 0 var(--pink);
-  }
-  button:hover { color: var(--pink); }
-  button.primary { background: var(--green); border-color: var(--edge); color: var(--bg); }
-  button.primary:hover { color: var(--bg); background: var(--cyan); }
-
-  .card { display: flex; flex-direction: column; gap: 16px; padding: 28px; }
-  @media (max-width: 480px) { .card { padding: 20px; } }
-  #play, #done { display: flex; flex-direction: column; gap: 16px; }
-  [hidden] { display: none !important; }
-  .progress, .prompt-lang { margin: 0; }
-  .prompt { margin: 0; font-size: clamp(30px, 8vw, 44px); font-weight: 700; line-height: 1.2; color: var(--yellow); overflow-wrap: anywhere; }
-  #done .prompt { font-family: var(--pixel); font-weight: 400; font-size: clamp(22px, 6vw, 32px); color: var(--green); }
-  .reveal { margin: 0; font-size: 28px; font-weight: 700; color: var(--cyan); }
-
-  .write { display: flex; gap: 12px; flex-wrap: wrap; }
-  .write input {
-    flex: 1 1 200px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px 14px;
-    font: inherit; font-size: 18px; color: var(--fg); background: var(--bg);
-    border: 3px solid var(--edge); border-radius: 0;
-  }
-  .write input:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
-  .write input.right { border-color: var(--green); }
-  .write input.wrong { border-color: var(--bad); }
-
-  .flip, .judge, .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .flip { flex-direction: column; align-items: flex-start; }
-  .feedback { margin: 0; min-height: 1.6em; font-size: 16px; font-weight: 700; line-height: 1.6; }
-  .feedback.right { color: var(--green); }
-  .feedback.wrong { color: var(--bad); }
-
-  .word { font-size: 17px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-</style>
+    </ul>
+  </div>
+</Layout>
 
 <script>
   type Pair = [string, string];
@@ -292,7 +243,7 @@ const { title, from, to, words } = list.data;
     el.progress.textContent = `${total} / ${total}`;
     const n = firstTry.size;
     el.summary.textContent = n === total
-      ? `Alla ${total} rätt på första försöket. Snyggt!`
+      ? `Alla ${total} rätt på första försöket. Snyggt – det förtjänar en pepparkaka!`
       : `${n} av ${total} rätt på första försöket. Övningsorden kom tillbaka tills du kunde dem.`;
     el.againMissed.hidden = missed.size === 0 || missed.size === total;
     el.again.focus();

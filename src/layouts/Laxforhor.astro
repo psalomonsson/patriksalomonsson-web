@@ -1,6 +1,8 @@
 ---
-// The flashcard and test pages have their own cosy Christmas look (cream cards, pine-green night,
-// fairy lights and snow) instead of the arcade theme of the rest of the site.
+// The flashcard and test pages have their own cosy Christmas look (blush-cream cards, pine-green night
+// with a pink glow, snow, and a snowdrift full of tomtar and presents) instead of the site's arcade theme.
+// The #tomte and #paket symbols defined here can be used by the pages too: <svg><use href="#tomte" /></svg>.
+// Colour them with `color` (hat / box), `--coat` (tomte's coat) and `--rib` (ribbon).
 import '@fontsource/lexend/latin-400.css';
 import '@fontsource/lexend/latin-600.css';
 import '@fontsource/lexend/latin-700.css';
@@ -16,17 +18,36 @@ interface Props {
 
 const { title, description, back } = Astro.props;
 const fullTitle = `${title} — ${site.name}`;
-
-// A string of fairy lights: a wire sagging between hooks every 120 units, bulbs hanging from it.
-const W = 1200, SPAN = 120, TOP = 6, SAG = 16;
-const wireY = (x: number) => TOP + SAG * Math.sin((Math.PI * (x % SPAN)) / SPAN);
-const wire = Array.from({ length: W / 4 + 1 }, (_, i) => `${i ? 'L' : 'M'}${i * 4} ${wireY(i * 4).toFixed(1)}`).join(' ');
-const COLORS = ['#ff5a4e', '#ffd34d', '#4fd27a', '#5bb8ff', '#ff8fd0'];
-const bulbs = Array.from({ length: W / 40 }, (_, i) => {
-  const x = 20 + i * 40;
-  return { x, y: wireY(x), color: COLORS[i % COLORS.length] };
-});
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// The snowdrift along the top: tomtar and presents in a repeating, hand-tuned order.
+// The scene is 1200 wide and centred, so phones see the middle of it.
+const W = 1200, GROUND = 96;
+const HATS = ['#d9443a', '#ff6fa8', '#c2185b', '#e0544a', '#ff8fc0'];
+const COATS = ['#7b6f86', '#5f7a8c', '#8a6a5c', '#6c7b5e'];
+const BOXES = [
+  { color: '#ff8fc0', rib: '#f5c542' }, { color: '#f5c542', rib: '#d9443a' }, { color: '#2f9e5b', rib: '#ffd1e3' },
+  { color: '#d9443a', rib: '#fff' }, { color: '#ff6fa8', rib: '#fff' }, { color: '#fff4f8', rib: '#ff6fa8' },
+];
+const PATTERN = 'tpptpstpptsptppt';
+const items: { kind: 'tomte' | 'paket'; x: number; y: number; w: number; h: number; style: string }[] = [];
+for (let i = 0, x = 14; x < W - 40; i++) {
+  const k = PATTERN[i % PATTERN.length];
+  if (k === 't') {
+    const h = [70, 80, 64, 76][i % 4], w = h * (60 / 90);
+    items.push({ kind: 'tomte', x, y: GROUND - h + 4, w, h, style: `color: ${HATS[i % HATS.length]}; --coat: ${COATS[i % COATS.length]}; animation-delay: -${(i % 5) * 0.7}s` });
+    x += w + 10;
+  } else {
+    const s = [40, 32, 46][i % 3];
+    const box = BOXES[i % BOXES.length];
+    items.push({ kind: 'paket', x, y: GROUND - s + 2, w: s, h: s, style: `color: ${box.color}; --rib: ${box.rib}` });
+    if (k === 's') {
+      const top = BOXES[(i + 2) % BOXES.length], t = s * 0.62;
+      items.push({ kind: 'paket', x: x + (s - t) / 2, y: GROUND - s - t + 8, w: t, h: t, style: `color: ${top.color}; --rib: ${top.rib}` });
+    }
+    x += s + 8;
+  }
+}
 ---
 <!doctype html>
 <html lang="sv">
@@ -45,15 +66,35 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:locale" content="sv_SE">
 </head>
 <body class="lx-body">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="tomte" viewBox="0 0 60 90">
+      <ellipse cx="21" cy="86" rx="8" ry="4" fill="#3b2a22" />
+      <ellipse cx="39" cy="86" rx="8" ry="4" fill="#3b2a22" />
+      <path d="M11 85 Q9 58 30 51 Q51 58 49 85 Z" style="fill: var(--coat, #7b6f86)" />
+      <path d="M13 45 Q11 75 30 81 Q49 75 47 45 Z" fill="#fff" />
+      <path d="M22 60 Q30 66 38 60" fill="none" stroke="#e6e1e8" stroke-width="2" stroke-linecap="round" />
+      <circle cx="30" cy="49" r="6.5" fill="#f4a0aa" />
+      <path d="M9 46 C13 27 21 13 35 7 C43 4 50 6 53 13 C47 13 43 18 43 25 C45 33 48 40 50 46 Z" fill="currentColor" />
+      <rect x="7" y="39" width="46" height="10" rx="5" fill="#fff" />
+      <circle cx="53" cy="13" r="5.5" fill="#fff" />
+    </symbol>
+    <symbol id="paket" viewBox="0 0 60 60">
+      <rect x="5" y="23" width="50" height="35" rx="3" fill="currentColor" />
+      <rect x="5" y="23" width="50" height="35" rx="3" fill="#000" opacity=".08" />
+      <rect x="2" y="15" width="56" height="12" rx="3" fill="currentColor" />
+      <rect x="26" y="15" width="8" height="43" style="fill: var(--rib, #f5c542)" />
+      <path d="M30 15 C21 2 9 5 13 12 C15 16 23 16 30 15 Z" style="fill: var(--rib, #f5c542)" />
+      <path d="M30 15 C39 2 51 5 47 12 C45 16 37 16 30 15 Z" style="fill: var(--rib, #f5c542)" />
+      <circle cx="30" cy="14.5" r="3.5" style="fill: var(--rib, #f5c542)" />
+    </symbol>
+  </svg>
   <div class="snow" aria-hidden="true"></div>
-  <svg class="lights" viewBox={`0 0 ${W} 46`} preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-    <path class="wire" d={wire} />
-    {bulbs.map((b) => (
-      <g>
-        <rect class="cap" x={b.x - 3} y={b.y - 1} width="6" height="6" rx="1" />
-        <ellipse class="bulb" cx={b.x} cy={b.y + 13} rx="5.5" ry="8" fill={b.color} style={`filter: drop-shadow(0 0 5px ${b.color})`} />
-      </g>
+  <svg class="drift" viewBox={`0 0 ${W} 112`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="drift-snow" d={`M0 ${GROUND} Q60 86 130 94 T270 92 T420 95 T560 90 T720 95 T870 91 T1020 95 T1200 92 V112 H0 Z`} />
+    {items.map((it) => (
+      <use href={`#${it.kind}`} class={it.kind === 'tomte' ? 'sway' : undefined} x={it.x} y={it.y} width={it.w} height={it.h} style={it.style} />
     ))}
+    <path class="drift-front" d={`M0 104 Q80 96 170 102 T360 101 T560 103 T760 100 T960 103 T1200 101 V112 H0 Z`} />
   </svg>
   <div class="wrap">
     <a class="back" href={back.href}>← {back.label}</a>

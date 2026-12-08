@@ -1,17 +1,19 @@
-/* Läxförhör, Christmas edition: cream Christmas cards on a snowy pine-green night,
-   gold tags, a candy-cane stripe on every card and a string of fairy lights at the top.
+/* Läxförhör, Christmas edition: blush-cream Christmas cards on a snowy pine-green night with a pink
+   glow, pink candy-cane stripes and tags, and a snowdrift full of tomtar and presents at the top.
    One palette for both light and dark device settings. Used only by src/layouts/Laxforhor.astro. */
 :root {
   color-scheme: dark;
   --bg: #0f3b2c; --bg2: #0a2a1f;
-  --card: #fffaf0; --ink: #2b1d14; --muted: #7d6b59; --line: #efe1c8;
-  --on: #fff8ec; --tag: #f5c542; --tagink: #3a2a00;
-  --ok: #2f9e5b; --again: #d9443a; --cane: repeating-linear-gradient(-45deg, #d9443a 0 10px, #fff 10px 20px);
+  --card: #fff7f8; --ink: #2e1a22; --muted: #84697a; --line: #f5dde6;
+  --on: #fff6f9; --pink: #ff6fa8; --tag: #ff8fc0; --tagink: #4a0d2a; --gold: #f5c542;
+  --ok: #2f9e5b; --again: #e04f86; --cane: repeating-linear-gradient(-45deg, var(--pink) 0 10px, #fff 10px 20px);
 }
 * { box-sizing: border-box; min-width: 0; }
 .lx-body {
   margin: 0; min-height: 100vh; color: var(--on); font: 16px/1.5 Lexend, system-ui, sans-serif; overflow-x: clip;
-  background: radial-gradient(120% 60% at 50% 0%, #17543f 0%, var(--bg) 55%, var(--bg2) 100%) fixed;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(255, 111, 168, .32), transparent 70%),
+    radial-gradient(120% 60% at 50% 0%, #17543f 0%, var(--bg) 55%, var(--bg2) 100%) fixed;
 }
 .lx-body a { color: inherit; }
 .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 8px max(4vw, 14px) 40px; }
@@ -19,20 +21,18 @@
 .back:hover { opacity: 1; text-decoration: underline; }
 h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; text-wrap: balance; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
 .sub { margin: 0 0 22px; opacity: .88; max-width: 62ch; }
-.sub a { color: var(--tag); }
+.sub a { color: #ffb3d1; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--tag); outline-offset: 3px; }
 .foot { margin-top: 32px; font-size: 13px; opacity: .7; }
 .foot a { text-decoration: none; }
 
-/* Fairy lights across the top */
-.lights { display: block; width: 100%; height: 46px; position: relative; z-index: 1; }
-.lights .wire { fill: none; stroke: #0a1f17; stroke-width: 2; }
-.lights .cap { fill: #3d4a44; }
-.lights .bulb { animation: twinkle 2.4s ease-in-out infinite; }
-.lights g:nth-child(3n) .bulb { animation-delay: -.8s; }
-.lights g:nth-child(3n+1) .bulb { animation-delay: -1.6s; }
-@keyframes twinkle { 50% { opacity: .55; } }
+/* Snowdrift with tomtar and presents along the top */
+.drift { display: block; width: 100%; height: 112px; position: relative; z-index: 1; }
+.drift-snow { fill: #f3eef4; }
+.drift-front { fill: #fff; }
+.drift .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 
 /* Gentle snowfall, two layers of dots drifting down */
 .snow {
@@ -57,7 +57,7 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; te
   background: rgba(255, 255, 255, .1); color: var(--on); transform: rotate(var(--r, 0deg));
 }
 .tag:hover { background: rgba(255, 255, 255, .18); }
-.tag[aria-pressed="true"] { background: var(--tag); color: var(--tagink); font-weight: 600; box-shadow: 0 2px 0 #b8871d, 0 0 14px rgba(245, 197, 66, .45); }
+.tag[aria-pressed="true"] { background: var(--tag); color: var(--tagink); font-weight: 600; box-shadow: 0 2px 0 #c2507f, 0 0 14px rgba(255, 143, 192, .5); }
 
 /* Progress: a candy cane that grows */
 .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; }
@@ -76,15 +76,13 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; te
 }
 .face::before, .paper::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: var(--cane); }
 .back-face::before { background: repeating-linear-gradient(-45deg, var(--ok) 0 10px, #fff 10px 20px); }
-/* A small sprig of holly in the corner of the flashcards */
-.face::after {
-  content: ''; position: absolute; right: 14px; bottom: 12px; width: 44px; height: 30px; opacity: .9;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cpath d='M22 18C17 10 8 6 2 9c4 1 4 5 2 7 4-1 6 2 5 5 5-4 9-4 13-3z' fill='%232f7d4a'/%3E%3Cpath d='M22 18c5-8 14-12 20-9-4 1-4 5-2 7-4-1-6 2-5 5-5-4-9-4-13-3z' fill='%23398f57'/%3E%3Ccircle cx='19' cy='21' r='3.4' fill='%23d9443a'/%3E%3Ccircle cx='25' cy='21' r='3.4' fill='%23c23a31'/%3E%3Ccircle cx='22' cy='16.5' r='3.4' fill='%23e0544a'/%3E%3C/svg%3E") no-repeat center / contain;
-}
+/* A tomte or a present peeking out of a card's corner */
+.corner { position: absolute; right: 14px; bottom: 10px; width: 46px; height: 46px; pointer-events: none; }
+.corner.tall { width: 40px; height: 60px; }
 .face { grid-area: 1 / 1; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .back-face { transform: rotateY(180deg); }
 .meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-.meta b { background: var(--tag); color: var(--tagink); padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+.meta b { background: var(--gold); color: #3a2a00; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
 .face .meta { margin-bottom: auto; }
 .q, .a { font-size: clamp(20px, 4.2vw, 27px); line-height: 1.35; margin: 18px 0; font-weight: 600; text-wrap: pretty; overflow-wrap: break-word; }
 .a { font-weight: 400; font-size: clamp(18px, 3.8vw, 23px); }
@@ -110,11 +108,13 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; te
   font: inherit; font-size: 17px; line-height: 1.4; color: var(--ink); background: #fff;
   border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 52px;
 }
-.opt:hover { border-color: #d9c59f; }
+.opt:hover { border-color: #f0b8cf; }
 .opt .key { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--line); font-size: 14px; font-weight: 700; }
-.opt[aria-pressed="true"] { border-color: var(--tag); background: #fff4d1; }
+.opt[aria-pressed="true"] { border-color: var(--pink); background: #ffe6f0; }
 .opt[aria-pressed="true"] .key { background: var(--again); color: #fff; }
-.score { margin: 4px 0; font-size: clamp(44px, 12vw, 72px); font-weight: 700; line-height: 1.05; color: var(--ok); }
+.score { margin: 4px 0; font-size: clamp(44px, 12vw, 72px); font-weight: 700; line-height: 1.05; color: var(--again); }
+/* A tomte with his presents, on the finish screens */
+.party { display: block; width: 190px; height: 96px; margin: 0 auto 8px; }
 .verdict { margin: 0 0 8px; font-size: 18px; }
 .review { list-style: none; margin: 0; padding: 0; }
 .review li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -125,5 +125,29 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; te
 
 @media (prefers-reduced-motion: reduce) {
   .cardx, .fill { transition: none; }
-  .snow, .lights .bulb { animation: none; }
+  .snow, .drift .sway { animation: none; }
 }
+
+/* Glosor */
+.glosa-play { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.glosa-play > .btns, .glosa .write { align-self: stretch; }
+.glosa-word { margin: 8px 0 0; font-size: clamp(30px, 8vw, 44px); color: var(--again); overflow-wrap: anywhere; }
+.glosa-reveal { margin: 0; font-weight: 600; color: var(--ok); }
+.write { display: flex; gap: 12px; flex-wrap: wrap; }
+.write input {
+  flex: 1 1 200px; min-height: 52px; padding: 10px 14px; font: inherit; font-size: 18px; color: var(--ink);
+  background: #fff; border: 2px solid var(--line); border-radius: 10px;
+}
+.write input:focus { outline: 3px solid var(--pink); outline-offset: 2px; }
+.write input.right { border-color: var(--ok); }
+.write input.wrong { border-color: var(--again); }
+.feedback { margin: 0; min-height: 1.5em; font-weight: 600; }
+.feedback.right { color: #237a45; }
+.feedback.wrong { color: #b8322a; }
+.glosa #play { padding-bottom: 40px; }
+.wordlist { list-style: none; margin: 0; padding: 0; }
+.wordlist li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.wordlist li:first-child { border-top: 0; }
+.wordlist li span:first-child { font-weight: 600; }
+.wordlist li span:last-child { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

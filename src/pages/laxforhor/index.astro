@@ -1,14 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getLaxforhor } from '../../lib/laxforhor';
+import { getGlosor, formatDateSv } from '../../lib/glosor';
 
 const sets = await getLaxforhor();
+const glosor = await getGlosor();
 ---
 <Base title="Läxförhör" description="Plugga inför provet med frågekort och flervalsprov." lang="sv">
   <header class="post-header">
     <p class="crumb"><a href="/#projects">&lt; Projects</a></p>
     <h1><span class="c-yellow">Läx</span>förhör</h1>
-    <p class="body muted">Välj ett område. <b>Kort</b> har frågan på framsidan och svaret på baksidan. <b>Prov</b> är flervalsfrågor där du får se resultatet på slutet.</p>
+    <p class="body muted">Välj ett område. <b>Kort</b> har frågan på framsidan och svaret på baksidan. <b>Prov</b> är flervalsfrågor där du får se resultatet på slutet. Under <b>Glosor</b> tränar du veckans ord.</p>
   </header>
 
   <section class="section" aria-labelledby="sets-h">
@@ -27,6 +29,24 @@ const sets = await getLaxforhor();
       ))}
     </div>
   </section>
+
+  {glosor.length > 0 && (
+    <section class="section" aria-labelledby="glosor-h">
+      <h2 id="glosor-h" class="section-heading c-pink">Level 2 · Glosor</h2>
+      <div class="sets">
+        {glosor.map((list) => (
+          <article class="set panel sh-pink">
+            <span class="set-label" style="background: #E5484D">{list.data.to}</span>
+            <h3 class="set-name">{list.data.title}</h3>
+            <p class="set-desc">{list.data.words.length} ord · {formatDateSv(list.data.date)}</p>
+            <div class="set-links">
+              <a class="set-btn sh-btn-green" href={`/laxforhor/glosor/${list.id}/`}>Träna glosorna</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 </Base>
 
 <style>

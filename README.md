@@ -66,10 +66,10 @@ GitHub Pages. It also rebuilds every night so the run streak number in the HTML 
 (the page updates it in the browser anyway). The custom domain is set in `public/CNAME` and in the
 repository's Pages settings; DNS is at Cloudflare.
 
-## Melvins glosor (hidden)
+## Glosor
 
-`/melvin` lists vocabulary lists with a practice mode on each. These pages are not linked from the
-site, are left out of the sitemap and carry `noindex`. They are unlisted, not secret.
+Melvin's vocabulary lists are part of Läxförhör: they are listed on `/laxforhor` and each has a practice
+page at `/laxforhor/glosor/<list>/`. The old `/melvin` links redirect there (`astro.config.mjs`).
 
 To add a week, copy `src/content/glosor/v48-49.json` to a new file (e.g. `v50-51.json`) and change
 `title`, `date` and `words`. Each word is `["svenska", "english"]`; use `/` for alternatives that
@@ -96,6 +96,7 @@ test (`/laxforhor/<set>/prov/`). Sets are JSON files in `src/content/laxforhor/`
 
 Which cards a viewer knows is saved in their browser, keyed by the question text.
 
-These pages have their own look, not the arcade theme: index cards on a blue textbook cover, Lexend
-(self-hosted via `@fontsource/lexend`), following the device's light/dark setting. The layout is
+The overview uses the site's arcade theme. The flashcard, test and glosor pages have a cosy Christmas
+look instead (blush-cream cards, pine-green night, a snowdrift of tomtar and presents), with Lexend
+self-hosted via `@fontsource/lexend`. The tomte and present drawings are SVG symbols in the layout. The layout is
 `src/layouts/Laxforhor.astro` and the styles are in `src/styles/laxforhor.css`.
