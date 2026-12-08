@@ -1,0 +1,182 @@
+---
+import Layout from '../../../layouts/Laxforhor.astro';
+import { getLaxforhor } from '../../../lib/laxforhor';
+
+export async function getStaticPaths() {
+  const sets = await getLaxforhor();
+  return sets.filter((set) => set.data.quiz.length > 0).map((set) => ({ params: { slug: set.id }, props: { set } }));
+}
+
+const { set } = Astro.props;
+const { title, sections, quiz } = set.data;
+// Only offer the sections that have test questions.
+const used = Object.fromEntries(Object.entries(sections).filter(([k]) => quiz.some((q) => q[0] === k)));
+---
+<Layout title={`${title} – prov`} description={`Flervalsprov: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }}>
+  <h1>Prov: {title}</h1>
+  <p class="sub">Flervalsfrågor med fyra svar. Du får veta vad du hade rätt på först när du lämnar in. Vill du öva först? <a href={`/laxforhor/${set.id}/`}>Till korten →</a></p>
+
+  <div id="test" data-sections={JSON.stringify(used)} data-quiz={JSON.stringify(quiz)}>
+
+    <div id="setup">
+      <p class="label">Avsnitt</p>
+      <div class="tags" id="sec-chips" role="group" aria-label="Avsnitt"></div>
+      <p class="label">Antal frågor</p>
+      <div class="tags" id="len-chips" role="group" aria-label="Antal frågor"></div>
+      <div class="btns" style="grid-template-columns: minmax(0, 1fr)">
+        <button type="button" class="btn ok" id="start">Starta provet</button>
+      </div>
+    </div>
+
+    <div id="play" hidden>
+      <div class="bar"><span id="num"></span><span class="track"><span class="fill" id="fill"></span></span></div>
+      <div class="paper quiz">
+        <div class="meta"><b id="sec"></b><span>Välj ett svar</span></div>
+        <p class="q" id="q"></p>
+        <div class="options" id="options" role="group" aria-label="Svarsalternativ"></div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="back">← Förra</button>
+        <button type="button" class="btn ok" id="next" disabled>Nästa →</button>
+      </div>
+    </div>
+
+    <div id="result" hidden>
+      <div class="paper">
+        <div class="meta"><b>Resultat</b></div>
+        <p class="score" id="score"></p>
+        <p class="verdict" id="verdict"></p>
+        <div id="review-box" hidden>
+          <h2 class="lx-h2">Det här blev fel</h2>
+          <ul class="review" id="review"></ul>
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn again" id="redo" hidden>Gör om de jag missade</button>
+        <button type="button" class="btn ghost" id="new">Nytt prov</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  type Q = [string, string, string, string[]];
+  type Item = { q: Q; options: string[]; chosen: number | null };
+
+  const root = document.getElementById('test')!;
+  const sections: Record<string, string> = JSON.parse(root.dataset.sections!);
+  const quiz: Q[] = JSON.parse(root.dataset.quiz!);
+  const $ = (id: string) => document.getElementById(id)!;
+  const LETTERS = 'ABCD';
+  const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.2, 0.8];
+
+  let sec = 'alla';
+  let len = '10';
+  let items: Item[] = [];
+  let at = 0;
+
+  const shuffle = <T,>(xs: T[]) => {
+    for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; }
+    return xs;
+  };
+
+  function tagRow(box: HTMLElement, list: string[][], current: () => string, pick: (k: string) => void) {
+    const draw = () => box.replaceChildren(...list.map(([k, v], n) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tag'; b.textContent = v;
+      b.style.setProperty('--r', `${TILT[n % TILT.length]}deg`);
+      b.setAttribute('aria-pressed', String(current() === k));
+      b.addEventListener('click', () => { pick(k); draw(); });
+      return b;
+    }));
+    draw();
+  }
+
+  tagRow($('sec-chips'), [['alla', 'Alla'], ...Object.entries(sections)], () => sec, (k) => (sec = k));
+  tagRow($('len-chips'), [['10', '10 frågor'], ['20', '20 frågor'], ['alla', 'Alla']], () => len, (k) => (len = k));
+
+  function show(view: 'setup' | 'play' | 'result') {
+    $('setup').hidden = view !== 'setup';
+    $('play').hidden = view !== 'play';
+    $('result').hidden = view !== 'result';
+    window.scrollTo({ top: 0 });
+  }
+
+  function begin(qs: Q[]) {
+    items = qs.map((q) => ({ q, options: shuffle([q[2], ...q[3]]), chosen: null }));
+    at = 0;
+    show('play');
+    render();
+  }
+
+  function render() {
+    const it = items[at];
+    $('num').textContent = `Fråga ${at + 1} / ${items.length}`;
+    $('fill').style.width = `${(at / items.length) * 100}%`;
+    $('sec').textContent = sections[it.q[0]] ?? '';
+    $('q').textContent = it.q[1];
+    $('options').replaceChildren(...it.options.map((text, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt';
+      b.setAttribute('aria-pressed', String(it.chosen === i));
+      const key = document.createElement('span');
+      key.className = 'key'; key.textContent = LETTERS[i];
+      const label = document.createElement('span');
+      label.textContent = text;
+      b.append(key, label);
+      b.addEventListener('click', () => choose(i));
+      return b;
+    }));
+    ($('back') as HTMLButtonElement).disabled = at === 0;
+    const next = $('next') as HTMLButtonElement;
+    next.disabled = it.chosen === null;
+    next.textContent = at === items.length - 1 ? 'Lämna in' : 'Nästa →';
+  }
+
+  function choose(i: number) { items[at].chosen = i; render(); }
+
+  function next() {
+    if (items[at].chosen === null) return;
+    if (at < items.length - 1) { at++; render(); } else finish();
+  }
+
+  function finish() {
+    const wrong = items.filter((it) => it.options[it.chosen!] !== it.q[2]);
+    const right = items.length - wrong.length;
+    const pct = Math.round((right / items.length) * 100);
+    $('score').textContent = `${right} / ${items.length}`;
+    $('verdict').textContent =
+      pct === 100 ? 'Alla rätt! Du är redo för provet.' :
+      pct >= 80 ? `${pct} % rätt. Riktigt bra – kolla igenom de som blev fel.` :
+      pct >= 50 ? `${pct} % rätt. På god väg. Öva på de som blev fel och gör om.` :
+      `${pct} % rätt. Träna mer med korten först, och gör sedan provet igen.`;
+    $('review').replaceChildren(...wrong.map((it) => {
+      const li = document.createElement('li');
+      const q = document.createElement('span'); q.className = 'rq'; q.textContent = it.q[1];
+      const y = document.createElement('span'); y.className = 'yours'; y.textContent = `Ditt svar: ${it.options[it.chosen!]}`;
+      const r = document.createElement('span'); r.className = 'right'; r.textContent = `Rätt svar: ${it.q[2]}`;
+      li.append(q, y, r);
+      return li;
+    }));
+    $('review-box').hidden = wrong.length === 0;
+    const redo = $('redo');
+    redo.hidden = wrong.length === 0;
+    redo.onclick = () => begin(shuffle(wrong.map((it) => it.q)));
+    show('result');
+  }
+
+  $('start').addEventListener('click', () => {
+    const pool = shuffle(quiz.filter((q) => sec === 'alla' || q[0] === sec));
+    begin(len === 'alla' ? pool : pool.slice(0, Number(len)));
+  });
+  $('next').addEventListener('click', next);
+  $('back').addEventListener('click', () => { if (at > 0) { at--; render(); } });
+  $('new').addEventListener('click', () => show('setup'));
+  document.addEventListener('keydown', (e) => {
+    if ($('play').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toUpperCase();
+    const i = k.length === 1 ? ('1234'.includes(k) ? Number(k) - 1 : LETTERS.indexOf(k)) : -1;
+    if (i >= 0 && i < items[at].options.length) choose(i);
+    else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button')) next();
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Laxforhor.astro';
+import { getLaxforhor } from '../../lib/laxforhor';
+
+const sets = await getLaxforhor();
+---
+<Layout title="Läxförhör" description="Plugga inför provet med frågekort och flervalsprov." back={{ href: '/#projects', label: 'patriksalomonsson.se' }}>
+  <h1>Läxförhör</h1>
+  <p class="sub">Välj ett område. <b>Kort</b> har frågan på framsidan och svaret på baksidan. <b>Prov</b> är flervalsfrågor där du får se resultatet på slutet.</p>
+
+  <div class="sets">
+    {sets.map((set) => (
+      <article class="paper set">
+        <div class="meta" style="margin-bottom: 10px"><b>{set.data.subject}</b></div>
+        <h2>{set.data.title}</h2>
+        <p>{set.data.description}</p>
+        <div class="tools">
+          <a class="btn ok" href={`/laxforhor/${set.id}/`}>Kort · {set.data.cards.length}</a>
+          {set.data.quiz.length > 0 && <a class="btn again" href={`/laxforhor/${set.id}/prov/`}>Prov · {set.data.quiz.length}</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+</Layout>

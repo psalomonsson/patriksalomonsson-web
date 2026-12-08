@@ -1,0 +1,44 @@
+---
+// Läxförhör has its own look (a stack of index cards on a blue textbook cover) instead of the
+// arcade theme of the rest of the site. It follows the device's light/dark setting.
+import '@fontsource/lexend/latin-400.css';
+import '@fontsource/lexend/latin-600.css';
+import '@fontsource/lexend/latin-700.css';
+import '../styles/laxforhor.css';
+import { site } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Link shown above the title. */
+  back: { href: string; label: string };
+}
+
+const { title, description, back } = Astro.props;
+const fullTitle = `${title} — ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="icon" href="data:,">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content={site.name}>
+  <meta property="og:locale" content="sv_SE">
+</head>
+<body class="lx-body">
+  <div class="wrap">
+    <a class="back" href={back.href}>← {back.label}</a>
+    <slot />
+    <p class="foot"><a href="/">{site.name}</a></p>
+  </div>
+</body>
+</html>

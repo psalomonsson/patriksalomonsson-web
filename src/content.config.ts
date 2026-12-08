@@ -39,4 +39,19 @@ const glosor = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, glosor };
+// Homework quiz sets ("läxförhör"), shown on /laxforhor.
+// cards: [section, question, answer]; quiz: [section, question, right answer, [three wrong answers]].
+const laxforhor = defineCollection({
+  loader: glob({ base: './src/content/laxforhor', pattern: '**/[^_]*.json' }),
+  schema: z.object({
+    title: z.string(),
+    subject: z.string(),
+    date: z.coerce.date(),
+    description: z.string(),
+    sections: z.record(z.string(), z.string()),
+    cards: z.array(z.tuple([z.string(), z.string(), z.string()])).min(1),
+    quiz: z.array(z.tuple([z.string(), z.string(), z.string(), z.array(z.string()).min(1)])).default([]),
+  }),
+});
+
+export const collections = { posts, projects, glosor, laxforhor };

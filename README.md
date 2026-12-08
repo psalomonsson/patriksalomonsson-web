@@ -83,3 +83,19 @@ elprisetjustnu.se in the browser. The settings are at the top of `src/lib/washin
 "OK" margin, energy tax, VAT and `OTHER_PER_KWH_SEK` (grid fee and Tibber surcharge per kWh, 0 until
 filled in from the bill). `loadProfile` is the kWh used in each 15 minutes of the program, by default
 about 0.8 kWh with most of it in the first 30 minutes; replace it with measured values.
+
+## Läxförhör
+
+`/laxforhor` is homework practice: each set has flashcards (`/laxforhor/<set>/`) and a multiple-choice
+test (`/laxforhor/<set>/prov/`). Sets are JSON files in `src/content/laxforhor/`; the file name is the URL.
+
+- `sections`: short key → name, e.g. `"el": "Vad är elektricitet?"`.
+- `cards`: `["section", "question", "answer"]`.
+- `quiz`: `["section", "question", "right answer", ["wrong", "wrong", "wrong"]]`. The options are shuffled
+  on the page. Leave `quiz` out and the set gets no test page.
+
+Which cards a viewer knows is saved in their browser, keyed by the question text.
+
+These pages have their own look, not the arcade theme: index cards on a blue textbook cover, Lexend
+(self-hosted via `@fontsource/lexend`), following the device's light/dark setting. The layout is
+`src/layouts/Laxforhor.astro` and the styles are in `src/styles/laxforhor.css`.

@@ -1,0 +1,146 @@
+---
+import Layout from '../../../layouts/Laxforhor.astro';
+import { getLaxforhor } from '../../../lib/laxforhor';
+
+export async function getStaticPaths() {
+  const sets = await getLaxforhor();
+  return sets.map((set) => ({ params: { slug: set.id }, props: { set } }));
+}
+
+const { set } = Astro.props;
+const { title, sections, cards, quiz } = set.data;
+---
+<Layout title={`${title} – kort`} description={`Frågekort: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }}>
+  <h1>{title}</h1>
+  <p class="sub">
+    Tryck på kortet (eller mellanslag) för att vända. Kunde du? Tryck <b>Kunde</b>. Annars <b>Igen</b> så kommer kortet tillbaka.
+    {quiz.length > 0 && <> Redo? <a href={`/laxforhor/${set.id}/prov/`}>Gör provet →</a></>}
+  </p>
+
+  <div id="cards" data-id={set.id} data-sections={JSON.stringify(sections)} data-cards={JSON.stringify(cards)}>
+    <div class="tags" id="chips" role="group" aria-label="Välj avsnitt"></div>
+    <div class="bar"><span id="left"></span><span class="track"><span class="fill" id="fill"></span></span><span id="known"></span></div>
+
+    <div id="play">
+      <div class="scene" id="card" tabindex="0" role="button" aria-label="Vänd kortet">
+        <div class="cardx">
+          <div class="face">
+            <div class="meta"><b id="sec-f"></b><span>Fråga</span></div>
+            <p class="q" id="q"></p>
+            <p class="hint">Tryck för att se svaret</p>
+          </div>
+          <div class="face back-face" aria-live="polite">
+            <div class="meta"><b id="sec-b"></b><span>Svar</span></div>
+            <p class="a" id="a"></p>
+            <p class="hint" id="q-small"></p>
+          </div>
+        </div>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn again" id="again">Igen</button>
+        <button type="button" class="btn ok" id="knew">Kunde ✓</button>
+      </div>
+    </div>
+
+    <div id="done" class="paper" hidden style="text-align: center">
+      <p class="score">Bra jobbat!</p>
+      <p class="verdict" id="done-text"></p>
+      <button type="button" class="btn ok" id="restart2">Öva igen</button>
+    </div>
+
+    <div class="tools">
+      <button type="button" class="btn ghost" id="shuffle">Blanda om</button>
+      <button type="button" class="btn ghost" id="restart">Börja om avsnittet</button>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  type Card = [string, string, string];
+  const root = document.getElementById('cards')!;
+  const sections: Record<string, string> = JSON.parse(root.dataset.sections!);
+  const cards: Card[] = JSON.parse(root.dataset.cards!);
+  const KEY = `laxforhor:${root.dataset.id}:cards`;
+  const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.5, -1.2, 0.8];
+  const $ = (id: string) => document.getElementById(id)!;
+
+  // Remembered in this browser only: which section is chosen and which cards are known.
+  let state: { sec: string; known: Record<string, 1> } = { sec: 'alla', known: {} };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+  if (state.sec !== 'alla' && !sections[state.sec]) state.sec = 'alla';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  // A card is identified by its question, so edits to the list keep progress on unchanged cards.
+  const id = (i: number) => cards[i][1];
+
+  let deck: number[] = [];
+  let flipped = false;
+
+  const shuffle = <T,>(xs: T[]) => {
+    for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; }
+    return xs;
+  };
+  const pool = () => cards.map((_, i) => i).filter((i) => state.sec === 'alla' || cards[i][0] === state.sec);
+
+  function chips() {
+    $('chips').replaceChildren(...[['alla', 'Alla'], ...Object.entries(sections)].map(([k, v], n) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tag'; b.textContent = v;
+      b.style.setProperty('--r', `${TILT[n % TILT.length]}deg`);
+      b.setAttribute('aria-pressed', String(state.sec === k));
+      b.addEventListener('click', () => { state.sec = k; save(); chips(); build(); });
+      return b;
+    }));
+  }
+
+  function build() { deck = shuffle(pool().filter((i) => !state.known[id(i)])); render(); }
+
+  function setFlip(on: boolean) { flipped = on; $('card').classList.toggle('flipped', on); }
+
+  function render() {
+    const p = pool();
+    const k = p.filter((i) => state.known[id(i)]).length;
+    $('left').textContent = `${deck.length} kvar`;
+    $('known').textContent = `${k} / ${p.length} kan`;
+    $('fill').style.width = `${p.length ? (k / p.length) * 100 : 0}%`;
+    $('play').hidden = deck.length === 0;
+    $('done').hidden = deck.length !== 0;
+    if (!deck.length) { $('done-text').textContent = `Du kan alla ${p.length} kort i det här avsnittet.`; return; }
+    // Turn a new card face up without animating, so its answer never shows during the flip back.
+    const card = $('card');
+    card.classList.add('instant');
+    setFlip(false);
+    void card.offsetWidth;
+    card.classList.remove('instant');
+    const [s, q, a] = cards[deck[0]];
+    $('sec-f').textContent = sections[s] ?? s;
+    $('sec-b').textContent = sections[s] ?? s;
+    $('q').textContent = q;
+    $('q-small').textContent = q;
+    $('a').textContent = a;
+  }
+
+  function knew() { if (!deck.length) return; state.known[id(deck.shift()!)] = 1; save(); render(); }
+  function again() {
+    if (!deck.length) return;
+    const i = deck.shift()!;
+    deck.splice(Math.min(deck.length, 3 + Math.floor(Math.random() * 3)), 0, i);
+    render();
+  }
+  function restart() { pool().forEach((i) => delete state.known[id(i)]); save(); build(); }
+
+  $('card').addEventListener('click', () => setFlip(!flipped));
+  $('knew').addEventListener('click', knew);
+  $('again').addEventListener('click', again);
+  $('restart').addEventListener('click', restart);
+  $('restart2').addEventListener('click', restart);
+  $('shuffle').addEventListener('click', () => { shuffle(deck); render(); });
+  document.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('button, input, a') || !deck.length) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setFlip(!flipped); }
+    else if (e.key === 'ArrowRight') knew();
+    else if (e.key === 'ArrowLeft') again();
+  });
+
+  chips();
+  build();
+</script>
