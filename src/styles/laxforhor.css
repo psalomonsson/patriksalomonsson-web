@@ -151,3 +151,57 @@ h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; margin: 4px 0 8px; te
 .wordlist li span:first-child { font-weight: 600; }
 .wordlist li span:last-child { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Pink winter wonderland (theme "rosa-vinter"): a berry-pink dusk with a soft aurora, frosted pines and
+   snowmen in the drift, frosty white-pink cards, silver-lilac tags and pink–white–lilac stripes. */
+.rosa-vinter {
+  --bg: #6d2a63; --bg2: #3a1440;
+  --card: #fffafd; --ink: #3a1a33; --muted: #8a6a84; --line: #f6dcee;
+  --on: #fff7fb; --pink: #ff6fa8; --tag: #ff9cc8; --tagink: #5a1240; --gold: #e7dcff;
+  --ok: #2f8f83; --again: #e04f86;
+  --cane: repeating-linear-gradient(-45deg, var(--pink) 0 10px, #fff 10px 20px, #c9a7ff 20px 30px, #fff 30px 40px);
+}
+.rosa-vinter.lx-body {
+  background:
+    radial-gradient(60% 30% at 20% 4%, rgba(201, 167, 255, .38), transparent 70%),
+    radial-gradient(60% 34% at 80% 0%, rgba(255, 143, 192, .45), transparent 70%),
+    radial-gradient(130% 70% at 50% 0%, #a94a8f 0%, var(--bg) 45%, var(--bg2) 100%) fixed;
+}
+.rosa-vinter h1 { text-shadow: 0 2px 0 rgba(90, 18, 64, .35), 0 0 24px rgba(255, 209, 227, .45); }
+.rosa-vinter .sub a { color: #ffd1e3; }
+.rosa-vinter .drift-snow { fill: #fbeef6; }
+.rosa-vinter .snow { opacity: .8; }
+/* Extra layer: larger, slower snowflakes with a pink shimmer */
+.rosa-vinter .snow::after {
+  content: ''; position: absolute; inset: 0; opacity: .9;
+  background-image:
+    radial-gradient(4px 4px at 50px 60px, #ffe6f0 50%, transparent 52%),
+    radial-gradient(3px 3px at 210px 140px, #fff 50%, transparent 52%),
+    radial-gradient(5px 5px at 130px 260px, #f3e9ff 50%, transparent 52%);
+  background-size: 300px 320px;
+  animation: snow-big 40s linear infinite;
+}
+@keyframes snow-big { to { background-position: -60px 640px; } }
+.rosa-vinter .face, .rosa-vinter .paper {
+  background: linear-gradient(180deg, #fff 0%, var(--card) 60%, #fdeef7 100%);
+  box-shadow: 0 18px 40px rgba(40, 0, 40, .35), 0 0 0 1px rgba(255, 209, 227, .6), 0 0 30px rgba(255, 143, 192, .25);
+}
+/* Frost crystals in the card's top-left corner */
+.rosa-vinter .face::after, .rosa-vinter .paper::after {
+  content: '❄'; position: absolute; left: 14px; bottom: 6px; font-size: 34px; line-height: 1; color: #f3d3e6; pointer-events: none;
+}
+.rosa-vinter .back-face::before { background: repeating-linear-gradient(-45deg, var(--ok) 0 10px, #fff 10px 20px, #bfe7e1 20px 30px, #fff 30px 40px); }
+.rosa-vinter .hint { margin-left: 40px; }
+.rosa-vinter .meta b { background: var(--gold); color: #43215a; }
+.rosa-vinter .tag { background: rgba(255, 255, 255, .14); }
+.rosa-vinter .tag:hover { background: rgba(255, 255, 255, .24); }
+.rosa-vinter .tag[aria-pressed="true"] { box-shadow: 0 2px 0 #e08ab3, 0 0 16px rgba(255, 209, 227, .7); }
+.rosa-vinter .track { background: rgba(30, 5, 35, .55); }
+.rosa-vinter .ghost { background: rgba(255, 255, 255, .14); }
+.rosa-vinter .opt:hover { border-color: #ffb3d1; }
+.rosa-vinter .opt[aria-pressed="true"] { background: #fff0f7; }
+/* The pages' own presents and snowmen get the wonderland colours */
+.rosa-vinter .wrap use[href="#paket"] { color: #ff8fc0 !important; --rib: #fff !important; }
+.rosa-vinter .wrap use[href="#paket"]:nth-of-type(2n) { color: #c9a7ff !important; --rib: #ffe6f0 !important; }
+.rosa-vinter .wrap use[href="#tomte"] { color: #ff6fa8 !important; --coat: #e7dcff !important; }
+@media (prefers-reduced-motion: reduce) { .rosa-vinter .snow::after { animation: none; } }

@@ -40,6 +40,7 @@ const glosor = defineCollection({
 });
 
 // Homework quiz sets ("läxförhör"), shown on /laxforhor.
+// theme: "jul" or "rosa-vinter".
 // cards: [section, question, answer]; quiz: [section, question, right answer, [three wrong answers]].
 const laxforhor = defineCollection({
   loader: glob({ base: './src/content/laxforhor', pattern: '**/[^_]*.json' }),
@@ -51,6 +52,8 @@ const laxforhor = defineCollection({
     sections: z.record(z.string(), z.string()),
     cards: z.array(z.tuple([z.string(), z.string(), z.string()])).min(1),
     quiz: z.array(z.tuple([z.string(), z.string(), z.string(), z.array(z.string()).min(1)])).default([]),
+    // Look of the card and test pages: "jul" (Christmas, the default) or "rosa-vinter" (pink winter wonderland).
+    theme: z.enum(['jul', 'rosa-vinter']).default('jul'),
   }),
 });
 

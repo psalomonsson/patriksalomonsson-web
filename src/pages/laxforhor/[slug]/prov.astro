@@ -8,11 +8,11 @@ export async function getStaticPaths() {
 }
 
 const { set } = Astro.props;
-const { title, sections, quiz } = set.data;
+const { title, theme, sections, quiz } = set.data;
 // Only offer the sections that have test questions.
 const used = Object.fromEntries(Object.entries(sections).filter(([k]) => quiz.some((q) => q[0] === k)));
 ---
-<Layout title={`${title} – prov`} description={`Flervalsprov: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }}>
+<Layout title={`${title} – prov`} description={`Flervalsprov: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }} theme={theme}>
   <h1>Prov: {title}</h1>
   <p class="sub">Flervalsfrågor med fyra svar. Du får veta vad du hade rätt på först när du lämnar in. Vill du öva först? <a href={`/laxforhor/${set.id}/`}>Till korten →</a></p>
 

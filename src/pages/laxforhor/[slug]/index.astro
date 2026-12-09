@@ -8,9 +8,9 @@ export async function getStaticPaths() {
 }
 
 const { set } = Astro.props;
-const { title, sections, cards, quiz } = set.data;
+const { title, theme, sections, cards, quiz } = set.data;
 ---
-<Layout title={`${title} – kort`} description={`Frågekort: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }}>
+<Layout title={`${title} – kort`} description={`Frågekort: ${title}.`} back={{ href: '/laxforhor/', label: 'Läxförhör' }} theme={theme}>
   <h1>{title}</h1>
   <p class="sub">
     Tryck på kortet (eller mellanslag) för att vända. Kunde du? Tryck <b>Kunde</b>. Annars <b>Igen</b> så kommer kortet tillbaka.
