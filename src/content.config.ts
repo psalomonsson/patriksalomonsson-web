@@ -13,13 +13,16 @@ const posts = defineCollection({
   }),
 });
 
+// Text that is the same in both languages, or { en: "…", sv: "…" }.
+const text = z.union([z.string(), z.object({ en: z.string(), sv: z.string() })]);
+
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.md' }),
   schema: z.object({
-    name: z.string(),
-    description: z.string(),
-    tech: z.string(),
-    year: z.string(),
+    name: text,
+    description: text,
+    tech: text,
+    year: text,
     link: z.string().optional(),
     // Lower numbers are listed first.
     order: z.number(),

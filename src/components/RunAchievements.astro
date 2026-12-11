@@ -1,55 +1,69 @@
 ---
 import { site } from '../site.config';
 import { streakDays } from '../lib/streak';
+import { locale, type Lang } from '../i18n';
+
+const { lang = 'en' } = Astro.props as { lang?: Lang };
+const sv = lang === 'sv';
 
 // Distances are rough road distances. Each milestone's date follows from the start date and
 // the weekly average, so it never changes; only which ones are done and where "today" sits
 // depend on the current date, and the script below updates those from RunStreak's live count.
-const ACHIEVEMENTS: [number, string, string][] = [
-  [42.195, 'Marathon', 'Our first marathon distance'],
-  [70, 'Stockholm → Uppsala', 'A day trip, on foot'],
-  [470, 'Stockholm → Göteborg', 'East coast to west coast'],
-  [610, 'Stockholm → Malmö', 'All the way down south'],
-  [1220, 'Stockholm → Malmö → Stockholm', 'And back home again'],
-  [1600, 'The length of Sweden', 'Smygehuk to Treriksröset'],
-  [1900, 'Stockholm → Paris', 'Bonjour!'],
-  [2700, 'Stockholm → Rome', 'All roads lead there'],
-  [2850, 'Stockholm → Barcelona', 'Time for tapas'],
-  [3100, 'Stockholm → Madrid', 'The heart of Spain'],
-  [3300, 'Stockholm → Athens', 'Where the marathon was born'],
-  [3900, 'Stockholm → Lisbon', 'The far end of Europe'],
-  [40075, 'Around the Earth', 'Once round the equator'],
-  [384400, 'To the Moon', 'The final boss'],
+// [km, English name, English note, Swedish name, Swedish note]
+const ACHIEVEMENTS: [number, string, string, string, string][] = [
+  [42.195, 'Marathon', 'Our first marathon distance', 'Maraton', 'Vår första maratondistans'],
+  [70, 'Stockholm → Uppsala', 'A day trip, on foot', 'Stockholm → Uppsala', 'En dagsutflykt, till fots'],
+  [470, 'Stockholm → Göteborg', 'East coast to west coast', 'Stockholm → Göteborg', 'Från ostkusten till västkusten'],
+  [610, 'Stockholm → Malmö', 'All the way down south', 'Stockholm → Malmö', 'Hela vägen ner till söder'],
+  [1220, 'Stockholm → Malmö → Stockholm', 'And back home again', 'Stockholm → Malmö → Stockholm', 'Och hem igen'],
+  [1600, 'The length of Sweden', 'Smygehuk to Treriksröset', 'Sverige på längden', 'Smygehuk till Treriksröset'],
+  [1900, 'Stockholm → Paris', 'Bonjour!', 'Stockholm → Paris', 'Bonjour!'],
+  [2700, 'Stockholm → Rome', 'All roads lead there', 'Stockholm → Rom', 'Alla vägar bär dit'],
+  [2850, 'Stockholm → Barcelona', 'Time for tapas', 'Stockholm → Barcelona', 'Dags för tapas'],
+  [3100, 'Stockholm → Madrid', 'The heart of Spain', 'Stockholm → Madrid', 'Spaniens hjärta'],
+  [3300, 'Stockholm → Athens', 'Where the marathon was born', 'Stockholm → Aten', 'Där maratonloppet föddes'],
+  [3900, 'Stockholm → Lisbon', 'The far end of Europe', 'Stockholm → Lissabon', 'Europas yttersta spets'],
+  [40075, 'Around the Earth', 'Once round the equator', 'Jorden runt', 'Ett varv runt ekvatorn'],
+  [384400, 'To the Moon', 'The final boss', 'Till månen', 'Slutbossen'],
 ];
+const L = sv
+  ? { heading: 'Prestationer', day1: 'Dag 1', begins: 'Sviten börjar', today: 'I dag', eta: 'ca ', left: 'km kvar till nästa' }
+  : { heading: 'Achievements', day1: 'Day 1', begins: 'The streak begins', today: 'Today', eta: 'ETA ', left: 'km to the next one' };
 const { start, kmPerWeek } = site.runStreak;
 const kmPerDay = kmPerWeek / 7;
 const km = streakDays(start, new Date()) * kmPerDay;
-const fmt = (n: number) => Math.floor(n).toLocaleString('en-US');
+const fmt = (n: number) => Math.floor(n).toLocaleString(locale[lang]);
+const dec = (n: number) => n.toLocaleString(locale[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const [sy, sm, sd] = start.split('-').map(Number);
 // Day 1 is the start date, so a distance is reached on day ceil(dist / kmPerDay).
 const dateFor = (dist: number) => new Date(Date.UTC(sy, sm - 1, sd + Math.max(0, Math.ceil(dist / kmPerDay) - 1)))
-  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-  .replace('Sept', 'Sep');
+  .toLocaleDateString(locale[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  .replace('Sept', 'Sep')
+  .replace('.', '');
 const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
 ---
 <section class="section" aria-labelledby="ach-h">
-  <h2 class="section-heading c-pink" id="ach-h">Achievements</h2>
-  <p class="body muted">At about {kmPerWeek} km a week that is <span class="streak-count" id="ach-km">{fmt(km)}</span> km so far. That's <span class="streak-count" id="ach-marathons">{fmt(km / 42.195)}</span> marathons, or Stockholm to Malmö and back <span class="streak-count" id="ach-malmo">{(km / 1220).toFixed(1)}</span> times.</p>
-  <ol class="timeline" id="timeline" data-km-per-day={kmPerDay}>
+  <h2 class="section-heading c-pink" id="ach-h">{L.heading}</h2>
+  {sv ? (
+    <p class="body muted">Med ungefär {kmPerWeek} km i veckan blir det <span class="streak-count" id="ach-km">{fmt(km)}</span> km hittills. Det är <span class="streak-count" id="ach-marathons">{fmt(km / 42.195)}</span> maraton, eller Stockholm–Malmö tur och retur <span class="streak-count" id="ach-malmo">{dec(km / 1220)}</span> gånger.</p>
+  ) : (
+    <p class="body muted">At about {kmPerWeek} km a week that is <span class="streak-count" id="ach-km">{fmt(km)}</span> km so far. That's <span class="streak-count" id="ach-marathons">{fmt(km / 42.195)}</span> marathons, or Stockholm to Malmö and back <span class="streak-count" id="ach-malmo">{dec(km / 1220)}</span> times.</p>
+  )}
+  <ol class="timeline" id="timeline" data-km-per-day={kmPerDay} data-locale={locale[lang]} data-eta={L.eta} data-left={L.left}>
     <li class="tl done">
       <span class="tl-dot" aria-hidden="true">▶</span>
       <span class="tl-date">{dateFor(0)}</span>
-      <span class="tl-name">Day 1</span>
-      <span class="tl-note">The streak begins</span>
+      <span class="tl-name">{L.day1}</span>
+      <span class="tl-note">{L.begins}</span>
     </li>
-    {ACHIEVEMENTS.map(([dist, name, note], i) => {
+    {ACHIEVEMENTS.map(([dist, enName, enNote, svName, svNote], i) => {
       const done = km >= dist;
       return (
         <>
           {i === next && (
             <li class="tl tl-now" id="tl-now">
               <span class="tl-dot" aria-hidden="true"></span>
-              <span class="tl-date">Today</span>
+              <span class="tl-date">{L.today}</span>
               <span class="tl-name" id="tl-now-km">{fmt(km)} km</span>
               <span class="tl-bar" aria-hidden="true"><span id="tl-now-bar"></span></span>
               <span class="tl-note" id="tl-now-left"></span>
@@ -57,9 +71,9 @@ const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
           )}
           <li class:list={['tl', { done }]} data-km={dist}>
             <span class="tl-dot" aria-hidden="true">{done ? '★' : '☆'}</span>
-            <span class="tl-date">{done ? '' : 'ETA '}{dateFor(dist)}</span>
-            <span class="tl-name">{name}</span>
-            <span class="tl-note">{note} · {fmt(dist)} km</span>
+            <span class="tl-date">{done ? '' : L.eta}{dateFor(dist)}</span>
+            <span class="tl-name">{sv ? svName : enName}</span>
+            <span class="tl-note">{sv ? svNote : enNote} · {fmt(dist)} km</span>
           </li>
         </>
       );
@@ -73,16 +87,18 @@ const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
     var list = document.getElementById('timeline');
     if (!days || !list) return;
     var km = days * +list.dataset.kmPerDay;
-    function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
+    var loc = list.dataset.locale, eta = list.dataset.eta;
+    function fmt(n) { return Math.floor(n).toLocaleString(loc); }
     document.getElementById('ach-km').textContent = fmt(km);
     document.getElementById('ach-marathons').textContent = fmt(km / 42.195);
-    document.getElementById('ach-malmo').textContent = (km / 1220).toFixed(1);
+    document.getElementById('ach-malmo').textContent = (km / 1220).toLocaleString(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     var now = document.getElementById('tl-now'), prev = 0, nextLi = null;
     list.querySelectorAll('.tl[data-km]').forEach(function (li) {
       var d = +li.dataset.km, done = km >= d, date = li.querySelector('.tl-date');
       li.classList.toggle('done', done);
       li.querySelector('.tl-dot').textContent = done ? '★' : '☆';
-      date.textContent = (done ? '' : 'ETA ') + date.textContent.replace(/^ETA /, '');
+      var bare = date.textContent.indexOf(eta) === 0 ? date.textContent.slice(eta.length) : date.textContent;
+      date.textContent = (done ? '' : eta) + bare;
       if (done) prev = d; else if (!nextLi) nextLi = li;
     });
     if (!now) return;
@@ -91,6 +107,6 @@ const next = ACHIEVEMENTS.findIndex(([d]) => km < d);
     var target = +nextLi.dataset.km;
     document.getElementById('tl-now-km').textContent = fmt(km) + ' km';
     document.getElementById('tl-now-bar').style.width = Math.min(100, (km - prev) / (target - prev) * 100) + '%';
-    document.getElementById('tl-now-left').textContent = fmt(target - km) + ' km to the next one';
+    document.getElementById('tl-now-left').textContent = fmt(target - km) + ' ' + list.dataset.left;
   })();
 </script>

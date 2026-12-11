@@ -1,0 +1,7 @@
+---
+import { ui, type Lang } from '../i18n';
+interface Props { lang: Lang; href: string }
+const { lang, href } = Astro.props;
+const other: Lang = lang === 'en' ? 'sv' : 'en';
+---
+<a class="lang-switch" href={href} hreflang={other} lang={other} aria-label={ui[lang].switchLang} title={ui[lang].switchLang}>{ui[lang].switchLangShort}</a>

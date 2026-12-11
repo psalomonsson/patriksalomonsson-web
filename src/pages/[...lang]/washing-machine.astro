@@ -1,0 +1,300 @@
+---
+import Base from '../../layouts/Base.astro';
+import { AREA, ENERGY_TAX_SEK, KWH_PER_RUN, OK_MARGIN, VAT, programMinutes } from '../../lib/washing';
+import { langOf, langPaths, locale, localize, ui } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = langOf(Astro.params.lang);
+const n = (x: number) => x.toLocaleString(locale[lang]);
+const hours = n(programMinutes() / 60);
+const kwh = n(KWH_PER_RUN);
+const tax = Math.round(ENERGY_TAX_SEK * 100);
+const vat = Math.round(VAT * 100);
+const ok = Math.round(OK_MARGIN * 100);
+
+const T = {
+  en: {
+    title: 'Washing machine',
+    description: 'Is it a good time to start the washing machine? Live 15-minute electricity prices decide.',
+    h1: ['Washing', ' machine'],
+    lead: `Is now a good time to start a wash? A program takes ${hours}\u00a0h, so this looks at the price over the whole run, not just this minute.`,
+    verdict: 'Verdict',
+    loading: 'LOADING…',
+    fetching: "Fetching today's electricity prices.",
+    statNow: 'Run now costs',
+    statBest: 'Cheapest run costs',
+    statSave: 'You save',
+    retry: 'Try again',
+    chart: 'Price per 15 min',
+    keyNow: 'Run if started now',
+    keyBest: 'Cheapest run',
+  },
+  sv: {
+    title: 'Tvättmaskinen',
+    description: 'Är det ett bra läge att starta tvättmaskinen? Elpriset kvart för kvart avgör.',
+    h1: ['Tvätt', 'maskinen'],
+    lead: `Är det ett bra läge att starta en tvätt nu? Ett program tar ${hours}\u00a0h, så sidan tittar på priset under hela körningen, inte bara just nu.`,
+    verdict: 'Besked',
+    loading: 'LADDAR…',
+    fetching: 'Hämtar dagens elpriser.',
+    statNow: 'Starta nu kostar',
+    statBest: 'Billigaste start kostar',
+    statSave: 'Du sparar',
+    retry: 'Försök igen',
+    chart: 'Pris per kvart',
+    keyNow: 'Körning om du startar nu',
+    keyBest: 'Billigaste körningen',
+  },
+}[lang];
+---
+<Base lang={lang} title={T.title} description={T.description}>
+  <header class="post-header">
+    <p class="crumb"><a href={localize('/', lang)}>{ui[lang].back}</a></p>
+    <h1><span class="c-cyan">{T.h1[0]}</span>{T.h1[1]}</h1>
+    <p class="body muted">{T.lead}</p>
+  </header>
+
+  <section class="section" aria-label={T.verdict}>
+    <div id="verdict" class="verdict panel sh-cyan" aria-live="polite">
+      <p class="verdict-word pixel" id="word">{T.loading}</p>
+      <p class="verdict-line" id="line">{T.fetching}</p>
+      <dl class="stats" id="stats" hidden>
+        <div><dt>{T.statNow}</dt><dd><span class="big" id="s-now"></span><span class="small" id="s-now-sub"></span></dd></div>
+        <div><dt>{T.statBest}</dt><dd><span class="big" id="s-best"></span><span class="small" id="s-best-sub"></span></dd></div>
+        <div><dt>{T.statSave}</dt><dd><span class="big" id="s-save"></span><span class="small" id="s-save-sub"></span></dd></div>
+      </dl>
+      <button type="button" class="retry" id="retry" hidden>{T.retry}</button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="chart-h" id="chart-section" hidden>
+    <h2 id="chart-h" class="section-heading c-green">{T.chart}</h2>
+    <div class="legend meta">
+      <span><i class="key key-now"></i> {T.keyNow}</span>
+      <span><i class="key key-best"></i> {T.keyBest}</span>
+    </div>
+    <div class="chart" id="chart" role="img"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+    <p class="meta" id="range"></p>
+  </section>
+
+  <section class="section">
+    {lang === 'sv' ? (
+      <p class="body-sm muted">
+        Kostnaderna gäller en tvätt på ungefär {kwh} kWh, ett vanligt 40&nbsp;°C-program som drar mest
+        ström när vattnet värms under de första 30 minuterna. Det är en uppskattning tills maskinen har
+        mätts. En körnings kostnad är spotpriset för {AREA} plus energiskatt ({tax} öre/kWh), plus {vat}%
+        moms; nätavgiften och Tibbers månadsavgift ingår inte. Diagrammet visar bara spotpriser. ”OK”
+        betyder att en start nu kostar högst {ok}% mer i spotpris än den billigaste starten bland de
+        kända priserna. Morgondagens priser publiceras runt 13:00. Priser från
+        <a class="c-cyan" href="https://www.elprisetjustnu.se">elprisetjustnu.se</a>.
+      </p>
+    ) : (
+      <p class="body-sm muted">
+        Costs are for one wash of about {kwh} kWh, a typical 40&nbsp;°C
+        program that uses most of its power heating the water in the first 30 minutes. That's an estimate
+        until the machine is measured. A run's cost is the spot price for {AREA} plus energy tax
+        ({tax} öre/kWh), plus {vat}% VAT; the grid fee and
+        Tibber's monthly fee aren't included. The chart shows spot prices only. "OK" means a run started now
+        costs at most {ok}% more in spot price than the cheapest start in the known
+        prices. Tomorrow's prices are published around 13:00. Prices from
+        <a class="c-cyan" href="https://www.elprisetjustnu.se">elprisetjustnu.se</a>.
+      </p>
+    )}
+  </section>
+</Base>
+
+<style>
+  .verdict { display: flex; flex-direction: column; gap: 20px; padding: 32px; }
+  @media (max-width: 480px) { .verdict { padding: 22px; } }
+  .verdict-word { margin: 0; font-size: clamp(22px, 6vw, 44px); line-height: 1.35; overflow-wrap: anywhere; }
+  .verdict-line { margin: 0; font-size: clamp(18px, 3vw, 22px); line-height: 1.6; font-weight: 700; }
+  .verdict.go { box-shadow: 8px 8px 0 var(--green); }
+  .verdict.go .verdict-word { color: var(--green); }
+  .verdict.wait { box-shadow: 8px 8px 0 var(--yellow); }
+  .verdict.wait .verdict-word { color: var(--yellow); }
+  .verdict.error .verdict-word { color: var(--bad); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 0; padding-top: 20px; border-top: 1px dashed var(--muted); }
+  .stats dt { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .stats dd { margin: 6px 0 0; display: flex; flex-direction: column; gap: 2px; }
+  .stats .big { font-size: 26px; font-weight: 700; line-height: 1.3; }
+  .stats .small { font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+  .retry {
+    align-self: flex-start; min-height: 44px; padding: 0 16px; font: inherit; font-weight: 700; text-transform: uppercase;
+    color: var(--fg); background: var(--panel); border: 3px solid var(--edge); box-shadow: 3px 3px 0 var(--pink); cursor: pointer;
+  }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .key { display: inline-block; width: 14px; height: 14px; }
+  .key-now { background: var(--pink); }
+  .key-best { background: var(--green); }
+
+  .chart { display: flex; align-items: flex-end; gap: 1px; height: 200px; padding: 8px 0 0; border-bottom: 3px solid var(--edge); }
+  .chart :global(.bar) { flex: 1 1 0; min-width: 1px; background: var(--muted); opacity: .55; }
+  .chart :global(.bar.now) { background: var(--pink); opacity: 1; }
+  .chart :global(.bar.best) { background: var(--green); opacity: 1; }
+  .axis { position: relative; height: 20px; font-size: 12px; color: var(--muted); }
+  .axis :global(span) { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+  .axis :global(span.day) { color: var(--fg); font-weight: 700; }
+</style>
+
+<script>
+  import { advise, axisDay, fetchPrices, clock, dayLabel, inHowLong, whenPhrase, totalCost, SLOT_MS, stockholmDate, type Slot } from '../../lib/washing';
+
+  const lang = document.documentElement.lang === 'sv' ? 'sv' : 'en';
+  const T = {
+    en: {
+      loadFailed: "Couldn't load the electricity prices.",
+      noData: 'NO DATA',
+      notEnough: "Not enough known prices to cover a whole run yet. Tomorrow's prices come around 13:00.",
+      go: 'GO! START NOW',
+      wait: 'WAIT',
+      doneAround: (t: string) => `Done around ${t}.`,
+      start: (when: string, inHow: string, end: string) => `Start ${when} (${inHow}). Done around ${end}.`,
+      spot: 'spot',
+      notEnoughYet: 'not enough prices yet',
+      lessByWaiting: (pct: number) => `${pct}% less by waiting`,
+      nowCheapest: 'now is the cheapest',
+      chartLabel: (from: string, to: string, best: string) => `Prices from ${from} to ${to}. Cheapest run starts ${best}.`,
+      range: (from: string, to: string, hi: string, lo: string) => `${from} → ${to} · highest ${hi}, lowest ${lo}`,
+      loading: 'LOADING…',
+    },
+    sv: {
+      loadFailed: 'Kunde inte hämta elpriserna.',
+      noData: 'INGEN DATA',
+      notEnough: 'Det finns inte tillräckligt med kända priser för en hel körning än. Morgondagens priser kommer runt 13:00.',
+      go: 'KÖR! STARTA NU',
+      wait: 'VÄNTA',
+      doneAround: (t: string) => `Klar runt ${t}.`,
+      start: (when: string, inHow: string, end: string) => `Starta ${when} (${inHow}). Klar runt ${end}.`,
+      spot: 'spot',
+      notEnoughYet: 'inte tillräckligt med priser än',
+      lessByWaiting: (pct: number) => `${pct}% billigare om du väntar`,
+      nowCheapest: 'nu är billigast',
+      chartLabel: (from: string, to: string, best: string) => `Priser från ${from} till ${to}. Billigaste körningen startar ${best}.`,
+      range: (from: string, to: string, hi: string, lo: string) => `${from} → ${to} · högst ${hi}, lägst ${lo}`,
+      loading: 'LADDAR…',
+    },
+  }[lang];
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const ore = (sek: number) => `${(sek * 100).toFixed(0)} öre/kWh`;
+  const kr = (sek: number) => `${sek.toFixed(2).replace('.', ',')} kr`;
+
+  let slots: Slot[] = [];
+  let fetchedFor = ''; // "YYYY-MM-DD|hasTomorrow"
+
+  function cacheKey(now: number, hasTomorrow: boolean) {
+    const { y, m, d } = stockholmDate(now);
+    return `${y}-${m}-${d}|${hasTomorrow}`;
+  }
+
+  async function load(force = false) {
+    const now = Date.now();
+    const hasTomorrow = slots.length > 0 && slots[slots.length - 1].end > now + 12 * 3600 * 1000;
+    const hour = Number(clock(now).slice(0, 2));
+    // Refetch on a new day, or in the afternoon while tomorrow's prices are still missing.
+    const want = cacheKey(now, hasTomorrow);
+    if (!force && fetchedFor === want && (hasTomorrow || hour < 13)) return render();
+    try {
+      slots = await fetchPrices(now);
+      fetchedFor = cacheKey(now, slots[slots.length - 1].end > now + 12 * 3600 * 1000);
+      render();
+    } catch (err) {
+      if (slots.length) return render(); // keep showing what we had
+      showError(T.loadFailed);
+    }
+  }
+
+  function showError(message: string) {
+    const v = $('verdict');
+    v.className = 'verdict panel error';
+    $('word').textContent = T.noData;
+    $('line').textContent = message;
+    $('stats').hidden = true;
+    $('retry').hidden = false;
+    $('chart-section').hidden = true;
+  }
+
+  function render() {
+    const now = Date.now();
+    const a = advise(slots, now);
+    if (!a) return showError(T.notEnough);
+
+    const v = $('verdict');
+    $('retry').hidden = true;
+    $('stats').hidden = false;
+    if (a.ok) {
+      v.className = 'verdict panel go';
+      $('word').textContent = T.go;
+      $('line').textContent = T.doneAround(clock(a.now!.end));
+    } else {
+      v.className = 'verdict panel wait';
+      $('word').textContent = T.wait;
+      $('line').textContent = T.start(whenPhrase(a.best.start, now, lang), inHowLong(a.best.start, now, lang), clock(a.best.end));
+    }
+    const nowTotal = a.now ? totalCost(a.now) : null;
+    const bestTotal = totalCost(a.best);
+    $('s-now').textContent = nowTotal === null ? '—' : kr(nowTotal);
+    $('s-now-sub').textContent = a.now ? `${T.spot} ${ore(a.now.avg)}` : T.notEnoughYet;
+    $('s-best').textContent = kr(bestTotal);
+    $('s-best-sub').textContent = `${whenPhrase(a.best.start, now, lang)} · ${T.spot} ${ore(a.best.avg)}`;
+    const saving = nowTotal === null ? 0 : nowTotal - bestTotal;
+    $('s-save').textContent = saving >= 0.01 ? kr(saving) : '0 kr';
+    $('s-save-sub').textContent = saving >= 0.01 ? T.lessByWaiting(Math.round((saving / nowTotal!) * 100)) : T.nowCheapest;
+
+    renderChart(now, a.now, a.best);
+  }
+
+  function renderChart(now: number, nowRun: { start: number; end: number } | null, best: { start: number; end: number }) {
+    const shown = slots.filter((s) => s.end > now);
+    if (!shown.length) return;
+    const max = Math.max(...shown.map((s) => s.sek));
+    const floor = Math.min(0, ...shown.map((s) => s.sek));
+    const span = max - floor || 1;
+    const inRun = (s: Slot, r: { start: number; end: number } | null) => !!r && s.start < r.end && s.end > r.start;
+
+    const chart = $('chart');
+    chart.replaceChildren(...shown.map((s) => {
+      const bar = document.createElement('div');
+      bar.className = 'bar' + (inRun(s, best) ? ' best' : inRun(s, nowRun) ? ' now' : '');
+      bar.style.height = `${Math.max(2, ((s.sek - floor) / span) * 100)}%`;
+      bar.title = `${clock(s.start)}–${clock(s.end)}: ${ore(s.sek)}`;
+      return bar;
+    }));
+    const at = (ms: number, day: number) => `${clock(ms)} ${dayLabel(day, now, lang)}`;
+    const last = shown[shown.length - 1];
+    chart.setAttribute('aria-label', T.chartLabel(at(shown[0].start, shown[0].start), at(last.end, last.start), whenPhrase(best.start, now, lang)));
+
+    // Hour labels every 3 hours, plus a marker where a new day starts.
+    const first = shown[0].start;
+    const total = shown.length * SLOT_MS;
+    const labels: HTMLSpanElement[] = [];
+    for (const s of shown) {
+      const hhmm = clock(s.start);
+      const isMidnight = hhmm === '00:00';
+      if (!(hhmm.endsWith(':00') && Number(hhmm.slice(0, 2)) % 6 === 0)) continue;
+      const pos = ((s.start - first) / total) * 100;
+      if (pos < 4 || pos > 96) continue;
+      const span = document.createElement('span');
+      span.textContent = isMidnight ? axisDay(s.start, now, lang) : hhmm.slice(0, 2);
+      if (isMidnight) span.className = 'day';
+      span.style.left = `${pos}%`;
+      labels.push(span);
+    }
+    $('axis').replaceChildren(...labels);
+    $('range').textContent = T.range(at(first, first), at(last.end, last.start), ore(max), ore(Math.min(...shown.map((s) => s.sek))));
+    $('chart-section').hidden = false;
+  }
+
+  $('retry').addEventListener('click', () => {
+    $('word').textContent = T.loading;
+    load(true);
+  });
+  load();
+  setInterval(() => load(), 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>

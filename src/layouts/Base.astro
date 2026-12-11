@@ -4,8 +4,10 @@ import '@fontsource/space-mono/latin-400.css';
 import '@fontsource/space-mono/latin-700.css';
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import LangSwitch from '../components/LangSwitch.astro';
 import { site } from '../site.config';
 import { getSections } from '../lib/content';
+import { alternate, basePath, locale, localize, t, ui, type Lang } from '../i18n';
 
 interface Props {
   title?: string;
@@ -13,15 +15,22 @@ interface Props {
   type?: 'website' | 'article';
   /** Hidden page: kept out of search engines, the sitemap and the main nav links. */
   hidden?: boolean;
-  lang?: string;
+  lang?: Lang;
 }
 
-const { title, description = site.description, type = 'website', hidden = false, lang = 'en' } = Astro.props;
+const { title, description: desc, type = 'website', hidden = false, lang = 'en' } = Astro.props;
+const description = desc ?? t(site.description, lang);
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const isHome = Astro.url.pathname === '/';
-const home = isHome ? '' : '/';
-const sections = await getSections();
+const homePath = localize('/', lang);
+const isHome = basePath(Astro.url.pathname) === '/' && Astro.url.pathname.startsWith(homePath);
+const home = isHome ? '' : homePath;
+const sections = await getSections(lang);
+// The same page in the other language, if there is one: drives the SV/EN button and hreflang.
+const other = alternate(Astro.url.pathname, lang);
+const enPath = other ? (lang === 'en' ? Astro.url.pathname : other) : null;
+const svPath = other ? (lang === 'sv' ? Astro.url.pathname : other) : null;
+const s = ui[lang];
 const { email, linkedin, github } = site.contact;
 ---
 <!doctype html>
@@ -40,7 +49,14 @@ const { email, linkedin, github } = site.contact;
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>
   <meta property="og:site_name" content={site.name}>
-  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale" content={locale[lang].replace('-', '_')}>
+  {other && !hidden && (
+    <>
+      <link rel="alternate" hreflang="en" href={new URL(enPath!, Astro.site)}>
+      <link rel="alternate" hreflang="sv" href={new URL(svPath!, Astro.site)}>
+      <link rel="alternate" hreflang="x-default" href={new URL(enPath!, Astro.site)}>
+    </>
+  )}
   <meta name="twitter:card" content="summary">
   <script is:inline>
     /* Set theme before paint to avoid a flash: saved choice, else dark (this design's default). */
@@ -50,17 +66,18 @@ const { email, linkedin, github } = site.contact;
 <body>
   <div class="page">
     <nav class="nav" aria-label="Main">
-      <a class="logo" href={isHome ? '#top' : '/'} aria-label={`${site.name}, home`}>1UP · PATRIK</a>
+      <a class="logo" href={isHome ? '#top' : homePath} aria-label={`${site.name}, ${s.homeLabel}`}>1UP · PATRIK</a>
       <div class="nav-links">
         {!hidden && sections.map((s) => <a href={`${home}#${s.id}`}>{s.nav}</a>)}
-        <ThemeToggle />
+        {other && <LangSwitch lang={lang} href={other} />}
+        <ThemeToggle lang={lang} />
       </div>
     </nav>
 
     <slot />
 
     <footer class="footer panel sh-yellow">
-      <span class="coin">INSERT COIN TO CONTINUE</span>
+      <span class="coin">{s.coin}</span>
       {email && <a class="footer-email" href={`mailto:${email}`}>{email}</a>}
       <div class="footer-meta">
         {linkedin && <a href={linkedin}>LinkedIn</a>}

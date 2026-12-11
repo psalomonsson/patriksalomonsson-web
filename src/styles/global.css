@@ -48,6 +48,13 @@ a:hover { color: var(--pink); }
   border: 3px solid var(--edge); border-radius: 0; background: var(--panel); color: var(--yellow);
   box-shadow: 3px 3px 0 var(--pink); cursor: pointer;
 }
+/* SV/EN: a key next to the theme toggle, same size and frame. */
+.nav-links .lang-switch {
+  justify-content: center; min-width: 44px; height: 44px; margin-left: 6px; padding: 0 8px;
+  border: 3px solid var(--edge); background: var(--panel); color: var(--cyan);
+  font-family: var(--pixel); font-size: 11px; font-weight: 400; box-shadow: 3px 3px 0 var(--pink);
+}
+.nav-links .lang-switch:hover { color: var(--yellow); }
 /* Moon in light mode (click for dark), sun in dark mode. */
 .icon-sun { display: block; } .icon-moon { display: none; }
 :root[data-theme="light"] .icon-sun { display: none; }

@@ -1,24 +1,32 @@
 ---
 import { site } from '../site.config';
 import { streakDays } from '../lib/streak';
+import { locale, type Lang } from '../i18n';
 
 // Day 1 is the start date. Counted by calendar date in Stockholm so the number
 // ticks over at Swedish midnight. The build-time number is a fallback; the
 // script below keeps it current between deploys.
-const { start, startLabel } = site.runStreak;
-const { muted = false, big = false } = Astro.props as { muted?: boolean; big?: boolean };
+const { start } = site.runStreak;
+const { muted = false, big = false, lang = 'en' } = Astro.props as { muted?: boolean; big?: boolean; lang?: Lang };
 
 const days = streakDays(start, new Date());
+const num = (n: number) => n.toLocaleString(locale[lang]);
+const [y, m, d] = start.split('-').map(Number);
+const startLabel = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 {big ? (
   <div class="streak-big">
-    <span class="streak-number" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span>
-    <span class="streak-unit">days in a row</span>
-    <p class="body muted">Running every day since <time datetime={start}>{startLabel}</time>.</p>
+    <span class="streak-number" id="run-streak" data-start={start} data-locale={locale[lang]}>{num(days)}</span>
+    <span class="streak-unit">{lang === 'sv' ? 'dagar i rad' : 'days in a row'}</span>
+    <p class="body muted">{lang === 'sv' ? 'Har sprungit varje dag sedan' : 'Running every day since'} <time datetime={start}>{startLabel}</time>.</p>
   </div>
 ) : (
   <p class:list={[muted ? 'body-sm muted' : 'body']}>
-    Running every day since <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start}>{days.toLocaleString('en-US')}</span> days and counting.
+    {lang === 'sv' ? (
+      <>Jag har sprungit varje dag sedan <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start} data-locale={locale[lang]}>{num(days)}</span> dagar och räknar.</>
+    ) : (
+      <>Running every day since <time datetime={start}>{startLabel}</time> — <span class="streak-count" id="run-streak" data-start={start} data-locale={locale[lang]}>{num(days)}</span> days and counting.</>
+    )}
   </p>
 )}
 
@@ -32,7 +40,7 @@ const days = streakDays(start, new Date());
     function get(t) { return +parts.find(function (p) { return p.type === t; }).value; }
     var today = Date.UTC(get('year'), get('month') - 1, get('day'));
     var days = Math.round((today - Date.UTC(s[0], s[1] - 1, s[2])) / 86400000) + 1;
-    el.textContent = days.toLocaleString('en-US');
+    el.textContent = days.toLocaleString(el.dataset.locale);
     el.dataset.days = days;
   })();
 </script>

@@ -12,11 +12,24 @@ npm run build    # static site in dist/
 npm run preview  # serve the built site
 ```
 
+## Languages
+
+The site is in English at `/` and in Swedish under `/sv/`. Only the home page, `/runstreak` and
+`/washing-machine` exist in both languages; they live in `src/pages/[...lang]/`, where each file
+builds both versions. On those pages an SV/EN button next to the theme toggle links to the same page in
+the other language, and the head carries `hreflang` links. Läxförhör is Swedish only and posts are
+English only; they get no button.
+
+Interface text shared by the layout and home page (nav, headings, footer) is in `src/i18n.ts`. Text
+specific to one page sits at the top of that page or component. To add another bilingual page, put it
+in `src/pages/[...lang]/` and add its path to `TRANSLATED` in `src/i18n.ts`.
+
 ## Edit the home page text
 
 Everything on the home page that isn't a post or project — the intro, About paragraphs, work roles,
 email and social links, and the run streak start date — is in **`src/site.config.ts`**.
-Anything left empty there isn't shown, and sections with no content (Projects, Writing) are hidden
+Text there is either one value for both languages (`'Framna'`) or one per language
+(`{ en: '…', sv: '…' }`). Anything left empty there isn't shown, and sections with no content (Projects, Writing) are hidden
 from both the page and the nav until you add something. Level numbers (LEVEL 1, 2, 3…) follow
 whatever is visible.
 
@@ -55,6 +68,10 @@ link: "https://github.com/psalomonsson/my-tool"   # optional
 order: 1                                          # lower numbers are listed first
 ---
 ```
+
+`name`, `description`, `tech` and `year` can be one text for both languages or one per language
+(`description:` followed by indented `en:` and `sv:`). Links to bilingual pages such as `/runstreak/`
+point to `/sv/runstreak/` on the Swedish home page automatically.
 
 Projects are numbered 01, 02, 03… on the home page in `order`. The Projects section appears
 once the first project exists.

@@ -1,6 +1,8 @@
 // Logic for /washing-machine: when is it cheapest to run a whole washing program?
 // Pure functions only (plus one fetch helper), so it can be tested without a browser.
 
+import { locale, type Lang } from '../i18n';
+
 /** Price area for elprisetjustnu.se (SE1–SE4). */
 export const AREA = 'SE3';
 export const TIME_ZONE = 'Europe/Stockholm';
@@ -138,14 +140,24 @@ export function clock(ms: number): string {
   return new Date(ms).toLocaleTimeString('sv-SE', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 }
 
-/** "today" / "tomorrow" / weekday, relative to `now`, in Stockholm. */
-export function dayLabel(ms: number, now: number): string {
+
+const weekday = (ms: number, lang: Lang) =>
+  new Date(ms).toLocaleDateString(locale[lang], { timeZone: TIME_ZONE, weekday: 'long' });
+
+/** "today" / "tomorrow" / weekday ("i dag" / "i morgon" / veckodag), relative to `now`, in Stockholm. */
+export function dayLabel(ms: number, now: number, lang: Lang = 'en'): string {
   const a = stockholmDate(ms);
   const b = stockholmDate(now);
   const key = (x: { y: string; m: string; d: string }) => `${x.y}-${x.m}-${x.d}`;
-  if (key(a) === key(b)) return 'today';
-  if (key(a) === key(stockholmDate(now + 24 * 3600 * 1000))) return 'tomorrow';
-  return new Date(ms).toLocaleDateString('en-GB', { timeZone: TIME_ZONE, weekday: 'long' });
+  if (key(a) === key(b)) return lang === 'sv' ? 'i dag' : 'today';
+  if (key(a) === key(stockholmDate(now + 24 * 3600 * 1000))) return lang === 'sv' ? 'i morgon' : 'tomorrow';
+  return weekday(ms, lang);
+}
+
+/** Short day name for the chart axis: "TOM"/"WED" in English, "LÖR"/"SÖN" in Swedish. */
+export function axisDay(ms: number, now: number, lang: Lang = 'en'): string {
+  if (lang === 'en') return dayLabel(ms, now, lang).slice(0, 3).toUpperCase();
+  return new Date(ms).toLocaleDateString(locale.sv, { timeZone: TIME_ZONE, weekday: 'short' }).replace('.', '').toUpperCase();
 }
 
 /** Whole days between the Stockholm dates of `now` and `ms` (0 = same day, 1 = the next day...). */
@@ -154,17 +166,21 @@ function dayOffset(ms: number, now: number): number {
   return Math.round((utc(stockholmDate(ms)) - utc(stockholmDate(now))) / (24 * 3600 * 1000));
 }
 
+type Part = 'night' | 'morning' | 'afternoon' | 'evening';
+const SV_PART: Record<Part, string> = { night: 'natt', morning: 'förmiddag', afternoon: 'eftermiddag', evening: 'kväll' };
+
 /**
  * When a start time is, the way people say it: "tonight at 03:00", "tomorrow morning at 07:15",
- * "this afternoon at 15:30". Hours 00–05 count as the night of the day before, so 03:00 after
+ * "this afternoon at 15:30" (Swedish: "i natt kl. 03:00", "i morgon förmiddag kl. 07:15",
+ * "i eftermiddag kl. 15:30"). Hours 00–05 count as the night of the day before, so 03:00 after
  * midnight is "tonight", not "tomorrow".
  */
-export function whenPhrase(ms: number, now: number): string {
+export function whenPhrase(ms: number, now: number, lang: Lang = 'en'): string {
   const time = clock(ms);
   const hour = Number(time.slice(0, 2));
   const nowHour = Number(clock(now).slice(0, 2));
   let offset = dayOffset(ms, now);
-  let part: string;
+  let part: Part;
   if (hour < 6) {
     part = 'night';
     offset -= 1;
@@ -175,21 +191,25 @@ export function whenPhrase(ms: number, now: number): string {
   else if (hour < 22) part = 'evening';
   else part = 'night';
 
+  const weekdayOf = part === 'night' && hour < 6 ? ms - 24 * 3600 * 1000 : ms;
+  if (lang === 'sv') {
+    const p = SV_PART[part];
+    const day = offset <= 0 ? `i ${p}` : offset === 1 ? `i morgon ${p}` : `på ${weekday(weekdayOf, 'sv')} ${p}`;
+    return `${day} kl. ${time}`;
+  }
   let day: string;
   if (offset <= 0) day = part === 'night' ? 'tonight' : `this ${part}`;
   else if (offset === 1) day = `tomorrow ${part}`;
-  else {
-    const weekdayOf = part === 'night' && hour < 6 ? ms - 24 * 3600 * 1000 : ms;
-    day = `${new Date(weekdayOf).toLocaleDateString('en-GB', { timeZone: TIME_ZONE, weekday: 'long' })} ${part}`;
-  }
+  else day = `${weekday(weekdayOf, 'en')} ${part}`;
   return `${day} at ${time}`;
 }
 
-/** "in 2 h 15 min" */
-export function inHowLong(ms: number, now: number): string {
+/** "in 2 h 15 min" ("om 2 h 15 min") */
+export function inHowLong(ms: number, now: number, lang: Lang = 'en'): string {
+  const word = lang === 'sv' ? 'om' : 'in';
   const mins = Math.max(0, Math.round((ms - now) / 60000));
-  if (mins < 60) return `in ${mins} min`;
+  if (mins < 60) return `${word} ${mins} min`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return m ? `in ${h} h ${m} min` : `in ${h} h`;
+  return m ? `${word} ${h} h ${m} min` : `${word} ${h} h`;
 }

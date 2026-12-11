@@ -1,0 +1,105 @@
+---
+// The home page, in English at / and in Swedish at /sv/.
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import RunStreak from '../../components/RunStreak.astro';
+import { site } from '../../site.config';
+import { getPosts, getProjects, getSections, formatDate } from '../../lib/content';
+import { langOf, langPaths, localize, t, ui } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.params.lang);
+const s = ui[lang];
+const posts = await getPosts();
+const projects = await getProjects();
+const sections = Object.fromEntries((await getSections(lang)).map((sec) => [sec.id, sec]));
+const [firstName, ...rest] = site.name.split(' ');
+const about = t(site.about, lang);
+const intro = t(site.hero.intro, lang);
+
+// Cartridge labels and shadows cycle red → blue → green.
+const CARTS = [
+  { label: '#E5484D', shadow: 'pink' },
+  { label: '#3B8CF5', shadow: 'cyan' },
+  { label: '#1B6E36', shadow: 'green' },
+];
+---
+<Base lang={lang}>
+  <header id="top" class="hero">
+    <p class="boot">{t(site.hero.boot, lang)}<br><span style="color: var(--fg)">READY.</span><span class="cursor" aria-hidden="true"></span></p>
+    <h1><span class="c-yellow">{firstName}</span><br>{rest.join(' ')}</h1>
+    <div class="stripes" aria-hidden="true">
+      {['#E5484D', '#F59E3B', '#F5D63B', '#3FBF6B', '#3B8CF5'].map((c) => <span style={`background: ${c}`}></span>)}
+    </div>
+    {intro && <p class="hero-intro">{intro}</p>}
+  </header>
+
+  {sections.about && (
+    <section id="about" class="section panel sh-cyan" aria-labelledby="about-h">
+      <SectionHeading id="about-h" section={sections.about} lang={lang} />
+      {about.map((text, i) => <p class:list={[i === 0 ? 'body' : 'body-sm muted']}>{text}</p>)}
+      <RunStreak muted={about.length > 0} lang={lang} />
+    </section>
+  )}
+
+  {sections.work && (
+    <section id="work" class="section" aria-labelledby="work-h">
+      <SectionHeading id="work-h" section={sections.work} lang={lang} />
+      {t(site.work.intro, lang).map((text) => <p class="body-sm muted" style="max-width: 640px">{text}</p>)}
+      {site.work.roles.length > 0 && (
+        <div class="scores">
+          <div class="scores-head" aria-hidden="true">
+            <span style="flex: 0 0 48px">{s.scores.rank}</span><span style="flex: 1 1 auto">{s.scores.player}</span><span>{s.scores.years}</span>
+          </div>
+          {site.work.roles.map((role, i) => (
+            <div class:list={['score', { current: i === 0 }]}>
+              <span class="rank">{s.rank(i)}</span>
+              <span class="player">{t(role.title, lang)} · {t(role.company, lang)}</span>
+              <span class="years">{t(role.years, lang)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )}
+
+  {sections.projects && (
+    <section id="projects" class="section" aria-labelledby="projects-h" style="gap: 28px">
+      <SectionHeading id="projects-h" section={sections.projects} lang={lang} />
+      <div class="carts">
+        {projects.map((project, i) => {
+          const { link } = project.data;
+          const Tag = link ? 'a' : 'div';
+          const cart = CARTS[i % CARTS.length];
+          return (
+            <Tag class="cart" href={link && localize(link, lang)}>
+              <span class="cart-notch" aria-hidden="true"></span>
+              <span class="cart-body" style={`box-shadow: 6px 6px 0 var(--${cart.shadow})`}>
+                <span class="cart-label" style={`background: ${cart.label}`}>CART {String(i + 1).padStart(2, '0')}</span>
+                <span class="cart-name">{t(project.data.name, lang)}</span>
+                <span class="cart-desc">{t(project.data.description, lang)}</span>
+                <span class="cart-meta">{t(project.data.tech, lang)} · {t(project.data.year, lang)}</span>
+              </span>
+            </Tag>
+          );
+        })}
+      </div>
+    </section>
+  )}
+
+  {sections.writing && (
+    <section id="writing" class="section" aria-labelledby="writing-h">
+      <SectionHeading id="writing-h" section={sections.writing} lang={lang} />
+      <div class="posts">
+        {/* Posts are written in English only; the Swedish page lists them as they are. */}
+        {posts.map((post) => (
+          <a class="post-row" href={`/writing/${post.id}/`} hreflang={lang === 'sv' ? 'en' : undefined}>
+            <span class="post-title" lang={lang === 'sv' ? 'en' : undefined}><span class="c-green" aria-hidden="true">&gt;</span> {post.data.title}</span>
+            <time class="post-date" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date, lang)}</time>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

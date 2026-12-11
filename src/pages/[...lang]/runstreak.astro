@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import RunStreak from '../../components/RunStreak.astro';
+import RunAchievements from '../../components/RunAchievements.astro';
+import { langOf, langPaths } from '../../i18n';
+
+export const getStaticPaths = langPaths;
+const lang = langOf(Astro.params.lang);
+const page = {
+  en: { title: 'Run streak', description: 'How many days in a row I have been running, and how far that is.' },
+  sv: { title: 'Löpstreak', description: 'Hur många dagar i rad jag har sprungit, och hur långt det blir.' },
+}[lang];
+---
+<Base lang={lang} title={page.title} description={page.description}>
+  <main class="hero">
+    <RunStreak big lang={lang} />
+  </main>
+  <RunAchievements lang={lang} />
+</Base>

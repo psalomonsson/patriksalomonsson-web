@@ -1,5 +1,6 @@
 ---
-interface Props { id: string; section: { level: number; heading: string; color: string } }
-const { id, section } = Astro.props;
+import { ui, type Lang } from '../i18n';
+interface Props { id: string; section: { level: number; heading: string; color: string }; lang?: Lang }
+const { id, section, lang = 'en' } = Astro.props;
 ---
-<h2 class:list={['section-heading', `c-${section.color}`]} id={id}>Level {section.level} · {section.heading}</h2>
+<h2 class:list={['section-heading', `c-${section.color}`]} id={id}>{ui[lang].heading.level} {section.level} · {section.heading}</h2>
